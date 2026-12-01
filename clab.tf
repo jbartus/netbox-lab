@@ -47,6 +47,10 @@ resource "aws_instance" "clab_instance" {
 
   depends_on = [aws_s3_object.clab_images]
 
+  cpu_options {
+    nested_virtualization = "enabled"
+  }
+
   root_block_device {
     volume_size = 100
   }
