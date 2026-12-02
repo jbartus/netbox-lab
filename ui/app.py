@@ -30,7 +30,6 @@ from fastapi.templating import Jinja2Templates
 HERE = Path(__file__).parent
 ROOT = HERE.parent
 TFVARS = ROOT / "terraform.tfvars"
-STATE = ROOT / "terraform.tfstate"
 LOG = HERE / "run.log"
 LOG.touch()
 # shell tab sessions live on a private tmux server, one session per host, so they outlive the page
@@ -72,36 +71,6 @@ def parse():
     return s, bools, strs
 
 
-def blocks():
-    # top-level resource and module blocks in the .tf files, by state address, with their text
-    out = {}
-    for tf in ROOT.glob("*.tf"):
-        s = tf.read_text()
-        for m in re.finditer(r'^(resource|module)\s+"([^"]+)"(?:\s+"([^"]+)")?\s*\{', s, re.MULTILINE):
-            depth, i = 1, m.end()
-            while depth and i < len(s):
-                depth += {"{": 1, "}": -1}.get(s[i], 0)
-                i += 1
-            out[f"{m[2]}.{m[3]}" if m[1] == "resource" else f"module.{m[2]}"] = s[m.start() : i]
-    return out
-
-
-@app.get("/locked")
-def locked():
-    # every variable used by something terraform's state says is deployed; nothing is remembered here,
-    # so a destroy unlocks things as their resources go
-    if not STATE.exists():
-        return set()
-    resources = json.loads(STATE.read_text() or "{}").get("resources", [])
-    deployed = {
-        # a resource inside a module counts as the top-level module block that made it
-        r.get("module", f"{r['type']}.{r['name']}").split(".module.")[0]
-        for r in resources
-        if r["mode"] == "managed"
-    }
-    return {v for addr, text in blocks().items() if addr in deployed for v in re.findall(r"var\.(\w+)", text)}
-
-
 @app.get("/values")
 def values():
     _, bools, strs = parse()
@@ -118,10 +87,8 @@ def index(request: Request):
 async def save(request: Request):
     form = await request.form()
     s, bools, strs = parse()
-    # locked inputs are disabled, so they're missing from the form rather than off or empty
-    lock = locked()
-    vals = {k: "true" if k in form else "false" for k, _ in bools if k not in lock}
-    vals |= {k: json.dumps(form[k]) for k, _ in strs if k not in lock}
+    vals = {k: "true" if k in form else "false" for k, _ in bools}
+    vals |= {k: json.dumps(form[k]) for k, _ in strs}
     for k, v in vals.items():
         s = re.sub(rf"^({k}\s*=\s*).*", lambda m: m[1] + v, s, flags=re.MULTILINE)
     TFVARS.write_text(s)
@@ -236,16 +203,19 @@ def run(cmd: Literal["show", "plan", "apply", "destroy"]):
         approve = ["-auto-approve"] if cmd in ("apply", "destroy") else []
         with LOG.open("w") as log:
             proc = subprocess.Popen(["terraform", cmd, *approve], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
-        if cmd == "destroy":
+        if cmd in ("apply", "destroy"):
             threading.Thread(target=close_shells, args=(proc,), daemon=True).start()
     return RedirectResponse("/tail", status_code=303)
 
 
-def close_shells(destroy):
-    # an ssm session doesn't notice its instance is gone, so once a destroy succeeds the shell tab's sessions
-    # would hang on forever
-    if destroy.wait() == 0:
-        subprocess.run([*TMUX, "kill-server"], capture_output=True)
+def close_shells(run):
+    # an ssm session doesn't notice its instance is gone, so once a run succeeds the sessions of hosts it
+    # removed would hang on forever
+    if run.wait() == 0:
+        up = hosts()
+        sessions = subprocess.run([*TMUX, "ls", "-F", "#S"], capture_output=True, text=True).stdout.split()
+        for s in set(sessions) - up.keys():
+            subprocess.run([*TMUX, "kill-session", "-t", s], capture_output=True)
 
 
 if __name__ == "__main__":

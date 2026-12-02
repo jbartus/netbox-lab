@@ -115,17 +115,13 @@ async function last() {
 function busy(cmd) {
   document.querySelectorAll('#buttons button').forEach(b => b.setAttribute('aria-busy', b.id === cmd));
 }
-// once a second the form catches up with tfvars (it may be edited outside this page), and anything feeding
-// what's deployed stays greyed out until a destroy
+// once a second the form catches up with tfvars (it may be edited outside this page)
 async function sync() {
-  const names = await (await fetch('/locked')).json();
   const vals = await (await fetch('/values')).json();
   document.querySelectorAll('form input').forEach(el => {
     if (el.classList.contains('htmx-request')) return;  // its own save is still in flight
     if (el.type == 'checkbox') el.checked = vals[el.name];
     else if (!el.dirty && el !== document.activeElement) el.value = vals[el.name];
-    el.disabled = names.includes(el.name);
-    el.title = el.disabled ? 'deployed: destroy to change' : '';
   });
 }
 sync();
