@@ -6,8 +6,6 @@ spec:
       value: ACCEPT
     superuser_password:
       valuePlaintext: ${enterprise_admin_password}
-    replicas:
-      value: "1"
     netbox_configuration_py:
       value: |
         AUTH_PASSWORD_VALIDATORS = []
