@@ -37,9 +37,10 @@ form{flex:1;min-height:0;padding:1em;overflow:auto;margin:0}
 <body>
 <div id=left>
 <div id=buttons>
-<button id=show onclick="go('/show')">show</button>
+<button id=init onclick="go('/init')">init</button>
 <button id=plan onclick="go('/plan')">plan</button>
 <button id=apply onclick="go('/apply')">apply</button>
+<button id=show onclick="go('/show')">show</button>
 <button id=destroy onclick="confirm('destroy everything?') && go('/destroy')">destroy</button>
 </div>
 <form x-data="{tab: 'bools'}" onsubmit="return false">

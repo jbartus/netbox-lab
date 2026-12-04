@@ -196,13 +196,13 @@ def tail():
 
 
 @app.post("/{cmd}")
-def run(cmd: Literal["show", "plan", "apply", "destroy"]):
+def run(cmd: Literal["init", "show", "plan", "apply", "destroy"]):
     global proc
     # a click during a run re-attaches to it instead of starting a second one
     if proc is None or proc.poll() is not None:
-        approve = ["-auto-approve"] if cmd in ("apply", "destroy") else []
+        flags = {"init": ["-upgrade"], "apply": ["-auto-approve"], "destroy": ["-auto-approve"]}.get(cmd, [])
         with LOG.open("w") as log:
-            proc = subprocess.Popen(["terraform", cmd, *approve], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+            proc = subprocess.Popen(["terraform", cmd, *flags], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         if cmd in ("apply", "destroy"):
             threading.Thread(target=close_shells, args=(proc,), daemon=True).start()
     return RedirectResponse("/tail", status_code=303)
