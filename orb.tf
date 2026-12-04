@@ -22,7 +22,7 @@ resource "aws_vpc_security_group_egress_rule" "orb_allow_vpc_out" {
 resource "aws_vpc_security_group_ingress_rule" "orb_allow_grafana_in" {
   count             = var.enable_orb ? 1 : 0
   security_group_id = aws_security_group.orb[0].id
-  cidr_ipv4         = "0.0.0.0/0"
+  cidr_ipv4         = local.my_cidr
   from_port         = 3000
   to_port           = 3000
   ip_protocol       = "tcp"

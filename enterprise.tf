@@ -40,7 +40,7 @@ resource "aws_vpc_security_group_ingress_rule" "enterprise_allow_grpc_in" {
 resource "aws_vpc_security_group_ingress_rule" "enterprise_allow_30k_in" {
   count             = var.enable_enterprise ? 1 : 0
   security_group_id = aws_security_group.enterprise_lab[0].id
-  cidr_ipv4         = "0.0.0.0/0"
+  cidr_ipv4         = local.my_cidr
   from_port         = 30000
   to_port           = 30000
   ip_protocol       = "tcp"

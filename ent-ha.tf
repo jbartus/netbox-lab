@@ -17,15 +17,23 @@ resource "aws_vpc_security_group_egress_rule" "ent_ha_nodes_egress" {
 # redirects to 443.
 resource "aws_vpc_security_group_ingress_rule" "ent_ha_public" {
   for_each = var.enable_ent_ha ? {
-    https   = 443
-    grpc    = 80
-    console = 30000
+    https = 443
+    grpc  = 80
   } : {}
 
   security_group_id = aws_security_group.ent_ha_nodes[0].id
   cidr_ipv4         = "0.0.0.0/0"
   from_port         = each.value
   to_port           = each.value
+  ip_protocol       = "tcp"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "ent_ha_console" {
+  count             = var.enable_ent_ha ? 1 : 0
+  security_group_id = aws_security_group.ent_ha_nodes[0].id
+  cidr_ipv4         = local.my_cidr
+  from_port         = 30000
+  to_port           = 30000
   ip_protocol       = "tcp"
 }
 
@@ -38,6 +46,7 @@ resource "aws_vpc_security_group_ingress_rule" "ent_ha_cluster" {
     kubelet   = { from = 10250, to = 10250, proto = "tcp" }
     vxlan     = { from = 4789, to = 4789, proto = "udp" }
     bgp       = { from = 179, to = 179, proto = "tcp" }
+    join      = { from = 30000, to = 30000, proto = "tcp" }
   } : {}
 
   security_group_id            = aws_security_group.ent_ha_nodes[0].id

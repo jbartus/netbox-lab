@@ -6,11 +6,23 @@ terraform {
     tls = {
       source = "hashicorp/tls"
     }
+    http = {
+      source = "hashicorp/http"
+    }
   }
 }
 
 data "external" "whoami" {
   program = ["sh", "-c", "echo '{\"username\":\"'$(whoami)'\"}'"]
+}
+
+# admin consoles (grafana, kots) only open to whoever ran the apply
+data "http" "my_ip" {
+  url = "https://checkip.amazonaws.com"
+}
+
+locals {
+  my_cidr = "${chomp(data.http.my_ip.response_body)}/32"
 }
 
 provider "aws" {
