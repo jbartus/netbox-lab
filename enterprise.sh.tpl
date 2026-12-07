@@ -96,11 +96,12 @@ CLIENT_ID=$(awk '/^CLIENT_ID/ {print $2}' <<< "$MINT_OUTPUT")
 CLIENT_SECRET=$(awk '/^CLIENT_SECRET/ {print $2}' <<< "$MINT_OUTPUT")
 # the orb host's scan.sh downloads this as its .env
 # (with the proxy, TLS by name -- mitmproxy needs a name to mint a cert for)
+# no /diode path: nbe 2.6's gateway routes grpc only at /diode.v1.IngesterService/
 cat << EOF > diode.env
 %{ if proxy_url != "" ~}
-DIODE_SERVER=grpcs://$(hostname -f)/diode
+DIODE_SERVER=grpcs://$(hostname -f)
 %{ else ~}
-DIODE_SERVER=grpcs://$(hostname -I | awk '{print $1}')/diode
+DIODE_SERVER=grpcs://$(hostname -I | awk '{print $1}')
 DIODE_SKIP_TLS_VERIFY=true
 %{ endif ~}
 DIODE_CLIENT_ID=$CLIENT_ID
