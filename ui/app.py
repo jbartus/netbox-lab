@@ -122,9 +122,8 @@ async def shell(ws: WebSocket, host: str):
         await ws.send_bytes(f"the shell tab needs {' and '.join(missing)}: {fix}\r\n".encode())
         return await ws.close()
     if host == "claude":
-        # the claude tab: a local claude code, started where the ui was launched so it picks up that directory's mcp
-        # servers; /exit ends it, and the next visit starts a fresh one
-        tmux, cmd = CLAUDE_TMUX, "claude"
+        # screenshared, so none of my mcp servers or connectors
+        tmux, cmd = CLAUDE_TMUX, "ENABLE_CLAUDEAI_MCP_SERVERS=false claude --strict-mcp-config"
     elif cmd := hosts().get(host):
         tmux = TMUX
         # straight to a root shell, the first thing anyone does on these anyway
@@ -135,7 +134,7 @@ async def shell(ws: WebSocket, host: str):
     else:
         return await ws.close()
     if subprocess.run([*tmux, "has-session", "-t", host], capture_output=True).returncode:
-        subprocess.run([*tmux, "new-session", "-d", "-s", host, cmd], check=True)
+        subprocess.run([*tmux, "new-session", "-d", "-s", host, "-c", str(ROOT), cmd], check=True)
     # the page is just another tmux client, attached through a pty
     pid, fd = pty.fork()
     if pid == 0:
