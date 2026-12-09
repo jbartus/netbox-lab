@@ -46,9 +46,17 @@ orb:
 %{ endif ~}
 %{ if enable_clab ~}
           - driver: eos
-            hostname: 172.20.20.11-14
+            hostname: 172.20.20.11-12
             username: admin
             password: "$${vault://secret/arista/ceos/password}"
+            override_defaults:
+              role: spine
+          - driver: eos
+            hostname: 172.20.20.13-14
+            username: admin
+            password: "$${vault://secret/arista/ceos/password}"
+            override_defaults:
+              role: leaf
 %{ endif ~}
 %{ endif ~}
 #    snmp_discovery:
