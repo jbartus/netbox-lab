@@ -1,0 +1,11 @@
+---
+plugin: netbox.netbox.nb_inventory
+validate_certs: false
+plurals: false
+group_by:
+  - role
+group_names_raw: true
+query_filters:
+  - site: cloud-lab
+compose:
+  netbox_id: id

@@ -1,0 +1,36 @@
+---
+- name: Replace switch config with the NetBox render
+  hosts: leaf
+  gather_facts: false
+  vars:
+    netbox_api: "{{ lookup('env', 'NETBOX_API') | regex_replace('/$', '') }}"
+    netbox_headers:
+      Authorization: "Bearer {{ lookup('env', 'NETBOX_TOKEN') }}"
+
+  tasks:
+    - name: Render its config
+      ansible.builtin.uri:
+        url: "{{ netbox_api }}/api/dcim/devices/{{ netbox_id }}/render-config/"
+        method: POST
+        headers: "{{ netbox_headers }}"
+        body_format: json
+        body: {}
+        validate_certs: false
+      register: rendered
+      delegate_to: localhost
+
+    - name: Write the render to a file
+      ansible.builtin.copy:
+        content: "{{ rendered.json.content }}"
+        dest: "/tmp/{{ inventory_hostname }}.cfg"
+      delegate_to: localhost
+
+    - name: Replace the running config
+      arista.eos.eos_config:
+        src: "/tmp/{{ inventory_hostname }}.cfg"
+        replace: config
+      vars:
+        ansible_connection: ansible.netcommon.httpapi
+        ansible_network_os: arista.eos.eos
+        ansible_httpapi_use_ssl: true
+        ansible_httpapi_validate_certs: false
