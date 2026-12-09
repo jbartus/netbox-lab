@@ -60,6 +60,7 @@ resource "aws_instance" "orb_instance" {
     })
     telemetry_dashboard = file("${path.module}/grafana-telemetry.json")
   })
+  user_data_replace_on_change = true
   associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
 

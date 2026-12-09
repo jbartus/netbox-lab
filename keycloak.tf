@@ -25,6 +25,7 @@ resource "aws_instance" "keycloak_instance" {
   instance_type               = "m8g.large"
   subnet_id                   = module.vpc.public_subnets[0]
   vpc_security_group_ids      = [aws_security_group.keycloak[0].id]
+  user_data_replace_on_change = true
   user_data                   = file("${path.module}/keycloak.sh")
   associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name

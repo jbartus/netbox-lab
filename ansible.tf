@@ -20,11 +20,12 @@ resource "aws_vpc_security_group_ingress_rule" "ansible_allow_webhook_in" {
 }
 
 resource "aws_instance" "ansible_instance" {
-  count                  = var.enable_ansible ? 1 : 0
-  ami                    = data.aws_ssm_parameter.al2023_ami_arm64.value
-  instance_type          = "t4g.large"
-  subnet_id              = module.vpc.public_subnets[0]
-  vpc_security_group_ids = [aws_security_group.ansible[0].id]
+  count                       = var.enable_ansible ? 1 : 0
+  ami                         = data.aws_ssm_parameter.al2023_ami_arm64.value
+  instance_type               = "t4g.large"
+  subnet_id                   = module.vpc.public_subnets[0]
+  vpc_security_group_ids      = [aws_security_group.ansible[0].id]
+  user_data_replace_on_change = true
   user_data = templatefile("${path.module}/ansible.sh.tpl", {
     ansible_in_yaml   = file("${path.module}/ansible-in.yaml")
     rulebook_yaml     = file("${path.module}/rulebook.yaml")

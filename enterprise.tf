@@ -85,11 +85,12 @@ resource "aws_iam_user_policy" "backup" {
 }
 
 resource "aws_instance" "enterprise_instance" {
-  count                  = var.enable_enterprise ? 1 : 0
-  ami                    = data.aws_ssm_parameter.al2023_ami_x86-64.value
-  instance_type          = "m7i.2xlarge"
-  subnet_id              = module.vpc.public_subnets[0]
-  vpc_security_group_ids = [aws_security_group.enterprise_lab[0].id]
+  count                       = var.enable_enterprise ? 1 : 0
+  ami                         = data.aws_ssm_parameter.al2023_ami_x86-64.value
+  instance_type               = "m7i.2xlarge"
+  subnet_id                   = module.vpc.public_subnets[0]
+  vpc_security_group_ids      = [aws_security_group.enterprise_lab[0].id]
+  user_data_replace_on_change = true
   user_data = templatefile("${path.module}/enterprise.sh.tpl", {
     enterprise_license_id       = var.enterprise_license_id,
     enterprise_console_password = var.enterprise_console_password,

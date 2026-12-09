@@ -61,11 +61,12 @@ resource "aws_vpc_security_group_ingress_rule" "ent_ha_cluster" {
 # previous node's marker file, join, then publish their own.
 
 resource "aws_instance" "ent_ha_node1" {
-  count                  = var.enable_ent_ha ? 1 : 0
-  ami                    = data.aws_ssm_parameter.al2023_ami_x86-64.value
-  instance_type          = "m7i.2xlarge"
-  subnet_id              = module.vpc.public_subnets[0]
-  vpc_security_group_ids = [aws_security_group.ent_ha_nodes[0].id]
+  count                       = var.enable_ent_ha ? 1 : 0
+  ami                         = data.aws_ssm_parameter.al2023_ami_x86-64.value
+  instance_type               = "m7i.2xlarge"
+  subnet_id                   = module.vpc.public_subnets[0]
+  vpc_security_group_ids      = [aws_security_group.ent_ha_nodes[0].id]
+  user_data_replace_on_change = true
   user_data = templatefile("${path.module}/ent-ha.sh.tpl", {
     enterprise_license_id       = var.enterprise_license_id,
     enterprise_console_password = var.enterprise_console_password,
@@ -101,6 +102,7 @@ resource "aws_instance" "ent_ha_node" {
   vpc_security_group_ids      = [aws_security_group.ent_ha_nodes[0].id]
   associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
+  user_data_replace_on_change = true
   user_data = templatefile("${path.module}/ent-ha-join.sh.tpl", {
     bucket   = aws_s3_bucket.files.id
     node     = each.key

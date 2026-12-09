@@ -41,11 +41,12 @@ resource "aws_s3_object" "aap_installer" {
 }
 
 resource "aws_instance" "aap_instance" {
-  count                  = var.enable_aap ? 1 : 0
-  ami                    = data.aws_ami.rhel_103_ami_x86_64.id
-  instance_type          = "m8i.2xlarge"
-  subnet_id              = module.vpc.public_subnets[0]
-  vpc_security_group_ids = [aws_security_group.aap[0].id]
+  count                       = var.enable_aap ? 1 : 0
+  ami                         = data.aws_ami.rhel_103_ami_x86_64.id
+  instance_type               = "m8i.2xlarge"
+  subnet_id                   = module.vpc.public_subnets[0]
+  vpc_security_group_ids      = [aws_security_group.aap[0].id]
+  user_data_replace_on_change = true
   user_data = templatefile("${path.module}/aap.sh.tpl", {
     bucket           = aws_s3_bucket.files.id
     installer        = local.aap_installer

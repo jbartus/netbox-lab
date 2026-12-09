@@ -121,6 +121,7 @@ resource "aws_instance" "catcenter_instance" {
   vpc_security_group_ids      = [aws_security_group.catcenter[0].id]
   associate_public_ip_address = true
   private_ip                  = "10.0.1.100"
+  user_data_replace_on_change = true
   user_data                   = local.catcenter_userdata
 
   launch_template {

@@ -25,11 +25,12 @@ resource "aws_vpc_security_group_ingress_rule" "mitmproxy_allow_proxy_in" {
 }
 
 resource "aws_instance" "mitmproxy_instance" {
-  count                  = var.enable_mitmproxy ? 1 : 0
-  ami                    = data.aws_ssm_parameter.al2023_ami_arm64.value
-  instance_type          = "m8g.xlarge"
-  subnet_id              = module.vpc.public_subnets[0]
-  vpc_security_group_ids = [aws_security_group.mitmproxy[0].id]
+  count                       = var.enable_mitmproxy ? 1 : 0
+  ami                         = data.aws_ssm_parameter.al2023_ami_arm64.value
+  instance_type               = "m8g.xlarge"
+  subnet_id                   = module.vpc.public_subnets[0]
+  vpc_security_group_ids      = [aws_security_group.mitmproxy[0].id]
+  user_data_replace_on_change = true
   user_data = templatefile("${path.module}/mitmproxy.sh", {
     # mitmproxy wants key + cert concatenated in one mitmproxy-ca.pem
     ca_pem = var.enable_mitmproxy ? "${tls_private_key.mitmproxy_ca[0].private_key_pem}${tls_self_signed_cert.mitmproxy_ca[0].cert_pem}" : ""
