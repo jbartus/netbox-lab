@@ -1,0 +1,14 @@
+---
+- name: Push NetBox branch merges to the switches
+  hosts: all
+  sources:
+    - ansible.eda.webhook:
+        host: 0.0.0.0
+        port: 5000
+  rules:
+    - name: Branch merged
+      condition: event.payload.event == "branch_merged"
+      action:
+        run_job_template:
+          name: netbox-render-push
+          organization: Default
