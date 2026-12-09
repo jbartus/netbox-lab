@@ -1,0 +1,48 @@
+no aaa root
+!
+username admin privilege 15 role network-admin secret sha512 {{ admin_sha512 }}
+!
+management api http-commands
+   no shutdown
+!
+no service interface inactive port-id allocation disabled
+!
+service routing protocols model multi-agent
+!
+hostname {{ device.name }}
+!
+spanning-tree mode mstp
+!
+system l1
+   unsupported speed action error
+   unsupported error-correction action error
+!
+vlan 10,20,30
+!
+management api gnmi
+   transport grpc default
+!
+{%- for iface in device.interfaces.all() %}
+interface {{ iface.name }}
+{%- if iface.description %}
+   description {{ iface.description }}
+{%- endif %}
+{%- if iface.mode == "tagged" %}
+   switchport trunk allowed vlan {{ iface.tagged_vlans.all() | map(attribute="vid") | sort | join(",") }}
+   switchport mode trunk
+{%- elif iface.mode == "access" and iface.untagged_vlan and iface.untagged_vlan.vid != 1 %}
+   switchport access vlan {{ iface.untagged_vlan.vid }}
+{%- endif %}
+{%- for ip in iface.ip_addresses.all() %}
+   {{ "ipv6" if ip.family == 6 else "ip" }} address {{ ip.address }}
+{%- endfor %}
+{%- if not iface.enabled %}
+   shutdown
+{%- endif %}
+!
+{%- endfor %}
+ip routing
+!
+ip route 0.0.0.0/0 {{ default_gateway }}
+!
+end

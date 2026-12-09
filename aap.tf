@@ -48,13 +48,15 @@ resource "aws_instance" "aap_instance" {
   vpc_security_group_ids      = [aws_security_group.aap[0].id]
   user_data_replace_on_change = true
   user_data = templatefile("${path.module}/aap.sh.tpl", {
-    bucket           = aws_s3_bucket.files.id
-    installer        = local.aap_installer
-    admin_password   = var.aap_admin_password
-    registry_user    = var.rh_registry_user
-    registry_token   = var.rh_registry_token
-    rh_client_id     = var.rh_client_id
-    rh_client_secret = var.rh_client_secret
+    bucket            = aws_s3_bucket.files.id
+    installer         = local.aap_installer
+    admin_password    = var.aap_admin_password
+    registry_user     = var.rh_registry_user
+    registry_token    = var.rh_registry_token
+    rh_client_id      = var.rh_client_id
+    rh_client_secret  = var.rh_client_secret
+    enable_enterprise = var.enable_enterprise
+    arista_leaf_j2    = file("${path.module}/aap/arista-leaf.j2")
   })
   associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name

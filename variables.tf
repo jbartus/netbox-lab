@@ -15,11 +15,6 @@ variable "enable_aap" {
   default = false
 }
 
-variable "enable_ansible" {
-  type    = bool
-  default = false
-}
-
 variable "enable_c8kv" {
   type    = bool
   default = false

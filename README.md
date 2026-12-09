@@ -112,7 +112,6 @@ https://helm.sh/docs/intro/install/#from-apt-debianubuntu
 - `eks.tf` sets up a small EKS cluster running on spot instances
 - `community-helm.sh` sets up netbox community using an external RDS db from `postgres.tf`
 - `enterprise-helm.sh` and `enterprise-values.yaml` setup netbox enterprise on EKS
-- `ansible.tf` and `ansible.sh.tpl` setup a vm for running ansible playbooks/runbooks.  `ansible-in.yaml` populates a netbox instance with some dummy/demo data
 - `ad-ldap.tf` and `ad-ldap.ps1` setup a windows domain controller to act as an LDAP authentication source, which works with the example config in `ad-ldap-config.txt` placed in the Advanced Settings section of the Enterprise console
 - `keycloak.tf` and `keyloak.sh` setup a keycloak server for SAML authentication, with a base/starter (that requires filling out a few things) in `saml-config.txt`  (note: you will also have to edit the redirect url in keycloak)
 - `rhel.tf` and `ubuntu.tf` are just plain/bare standalone VMs for when I need to test specific-distro things

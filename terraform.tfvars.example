@@ -1,7 +1,6 @@
 aap_admin_password          = "your-aap-admin-password"
 catcenter_ssh_password      = "CatalystCenter123!"
 enable_aap                  = false
-enable_ansible              = false
 enable_c8kv                 = false
 enable_catcenter            = false
 enable_clab                 = false
