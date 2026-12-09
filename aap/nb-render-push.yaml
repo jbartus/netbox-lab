@@ -18,12 +18,14 @@
         validate_certs: false
       register: rendered
       delegate_to: localhost
+      check_mode: false
 
     - name: Write the render to a file
       ansible.builtin.copy:
         content: "{{ rendered.json.content }}"
         dest: "/tmp/{{ inventory_hostname }}.cfg"
       delegate_to: localhost
+      check_mode: false
 
     - name: Replace the running config
       arista.eos.eos_config:
