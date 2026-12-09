@@ -26,6 +26,7 @@
         dest: "/tmp/{{ inventory_hostname }}.cfg"
       delegate_to: localhost
       check_mode: false
+      changed_when: false
 
     - name: Replace the running config
       arista.eos.eos_config:
