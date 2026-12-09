@@ -66,7 +66,7 @@ SUB_ID=$(jq -r '[.[] | select(.product_name | test("Ansible Automation Platform"
 curl -fsSk -u 'admin:${admin_password}' -H 'Content-Type: application/json' -X POST $API/config/attach/ \
   -d "{\"subscription_id\": \"$SUB_ID\"}"
 curl -fsSk -u 'admin:${admin_password}' -H 'Content-Type: application/json' -X PATCH $API/settings/jobs/ \
-  -d '{"AWX_TASK_ENV": {"ANSIBLE_DEPRECATION_WARNINGS": "False"}}'
+  -d '{"AWX_TASK_ENV": {"ANSIBLE_DEPRECATION_WARNINGS": "False", "ANSIBLE_ACTION_WARNINGS": "False"}}'
 
 # podman 5+ dropped slirp4netns, which the installer hard-codes for job containers (red hat kb 7149971)
 sed -i 's/"--network", "slirp4netns:enable_ipv6=true", //' /home/ec2-user/aap/controller/etc/settings.py
