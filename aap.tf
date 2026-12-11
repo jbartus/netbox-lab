@@ -1,5 +1,5 @@
 locals {
-  aap_installer = "ansible-automation-platform-containerized-setup-2.7-12"
+  aap_installer = "ansible-automation-platform-containerized-setup-2.7-13"
 }
 
 resource "aws_security_group" "aap" {
@@ -35,9 +35,9 @@ resource "aws_vpc_security_group_ingress_rule" "aap_allow_webhook_in" {
 resource "aws_s3_object" "aap_installer" {
   count  = var.enable_aap ? 1 : 0
   bucket = aws_s3_bucket.files.id
-  key    = "${local.aap_installer}.tar"
-  source = "${path.module}/aap-installer/${local.aap_installer}.tar"
-  etag   = var.enable_aap ? filemd5("${path.module}/aap-installer/${local.aap_installer}.tar") : null
+  key    = "${local.aap_installer}.tar.gz"
+  source = "${path.module}/aap/${local.aap_installer}.tar.gz"
+  etag   = var.enable_aap ? filemd5("${path.module}/aap/${local.aap_installer}.tar.gz") : null
 }
 
 resource "aws_instance" "aap_instance" {

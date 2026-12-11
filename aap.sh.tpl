@@ -15,8 +15,8 @@ loginctl enable-linger ec2-user
 until [ -S /run/user/$EC2_UID/bus ]; do sleep 2; done
 
 cd /home/ec2-user
-/usr/local/bin/aws s3 cp "s3://${bucket}/${installer}.tar" .
-tar -xf ${installer}.tar
+/usr/local/bin/aws s3 cp "s3://${bucket}/${installer}.tar.gz" .
+tar -xf ${installer}.tar.gz
 
 # growth topology on one host, minus hub and metrics
 HOST=$(hostname -f)
