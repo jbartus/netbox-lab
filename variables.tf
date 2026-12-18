@@ -70,6 +70,11 @@ variable "enable_enterprise_dr" {
   default = false
 }
 
+variable "enable_f5" {
+  type    = bool
+  default = false
+}
+
 variable "enable_ldap" {
   type    = bool
   default = false

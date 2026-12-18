@@ -11,6 +11,7 @@ enable_eks                  = false
 enable_ent_ha               = false
 enable_enterprise           = false
 enable_enterprise_dr        = false
+enable_f5                   = false
 enable_ldap                 = false
 enable_mitmproxy            = false
 enable_msft_dns_dhcp        = false
