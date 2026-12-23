@@ -173,6 +173,17 @@ async def shell(ws: WebSocket, host: str):
         os.waitpid(pid, 0)
 
 
+@app.get("/signedin")
+def signedin():
+    return subprocess.run(["aws", "sts", "get-caller-identity"], capture_output=True).returncode == 0
+
+
+@app.post("/signin")
+def signin():
+    subprocess.run(["aws", "sso", "login"], capture_output=True)  # opens the browser, returns once approved
+    return signedin()
+
+
 @app.get("/last")
 def last():
     # the most recent terraform run; rc is null while it's still going

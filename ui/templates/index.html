@@ -16,6 +16,7 @@ body{display:flex;margin:0;height:100vh}
 #left{flex:1;min-width:0;display:flex;flex-direction:column}
 form{flex:1;min-height:0;padding:1em;overflow:auto;margin:0}
 #buttons{padding:1em 1em 0;display:flex;gap:1em}
+#authed{display:contents}
 #right{width:66%;display:flex;flex-direction:column;padding-top:1em}
 #right .tabs{margin:0 1em}
 #panes{flex:1;min-height:0;position:relative}
@@ -38,10 +39,13 @@ form{flex:1;min-height:0;padding:1em;overflow:auto;margin:0}
 <div id=left>
 <div id=buttons>
 <button id=init onclick="go('/init')">init</button>
+<span id=authed hidden>
 <button id=plan onclick="go('/plan')">plan</button>
 <button id=apply onclick="go('/apply')">apply</button>
 <button id=show onclick="go('/show')">show</button>
 <button id=destroy onclick="confirm('destroy everything?') && go('/destroy')">destroy</button>
+</span>
+<button id=signin hidden>sign in to aws</button>
 </div>
 <form x-data="{tab: 'bools'}" onsubmit="return false">
 <div class=tabs>
@@ -128,6 +132,20 @@ async function sync() {
 sync();
 setInterval(sync, 1000);
 go('/tail');
+
+// stands in for the buttons that need aws while the session is expired
+const signin = document.getElementById('signin');
+async function signedin(method = 'GET', url = '/signedin') {
+  signin.hidden = await (await fetch(url, {method})).json();
+  document.getElementById('authed').hidden = !signin.hidden;
+}
+signin.onclick = async () => {
+  signin.setAttribute('aria-busy', true);
+  await signedin('POST', '/signin');
+  signin.setAttribute('aria-busy', false);
+};
+signedin();
+setInterval(signedin, 60000);
 
 // shell and claude tabs: views of tmux sessions on the server, so a reload re-attaches instead of starting over
 function tmuxterm(id) {
