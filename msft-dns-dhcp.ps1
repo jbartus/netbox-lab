@@ -22,7 +22,7 @@ New-NetFirewallRule -DisplayName "WinRM HTTP 5985" -Direction Inbound -Protocol 
 # scope 1 - 192.168.50.0/24 with an exclusion + a reservation
 Add-DhcpServerv4Scope -Name "lab-office" -StartRange 192.168.50.10 -EndRange 192.168.50.200 -SubnetMask 255.255.255.0 -State Active
 Add-DhcpServerv4ExclusionRange -ScopeId 192.168.50.0 -StartRange 192.168.50.10 -EndRange 192.168.50.20
-Add-DhcpServerv4Reservation -ScopeId 192.168.50.0 -IPAddress 192.168.50.50 -ClientId "00-11-22-33-44-55" -Name "lab-printer"
+Add-DhcpServerv4Reservation -ScopeId 192.168.50.0 -IPAddress 192.168.50.60 -ClientId "00-11-22-33-44-55" -Name "lab-printer"
 Set-DhcpServerv4OptionValue -ScopeId 192.168.50.0 -Router 192.168.50.1 -DnsServer 192.168.50.1
 
 # scope 2 - 10.99.0.0/24
