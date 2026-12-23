@@ -31,7 +31,7 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent
 TFVARS = ROOT / "terraform.tfvars"
 LOG = HERE / "run.log"
-LOG.touch()
+LOG.write_text("")
 # shell tab sessions live on a private tmux server, one session per host, so they outlive the page
 # and can be read from outside it: tmux -L lab capture-pane -p -t <host>
 TMUX = ["tmux", "-L", "lab"]
