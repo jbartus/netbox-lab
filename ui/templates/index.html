@@ -63,8 +63,8 @@ form{flex:1;min-height:0;padding:1em;overflow:auto;margin:0}
 <div id=right x-data="{tab: 'terminal'}">
 <div class=tabs>
 <a href=# id=termtab :aria-current="tab == 'terminal'" @click.prevent="tab = 'terminal'">terminal</a>
-<a href=# :aria-current="tab == 'output'" @click.prevent="tab = 'output'">output</a>
-<a href=# :aria-current="tab == 'shell'" @click.prevent="tab = 'shell'; hosts(); shell.term.focus()">shell</a>
+<a href=# :aria-current="tab == 'output'" @click.prevent="tab = 'output'">outputs</a>
+<a href=# :aria-current="tab == 'shell'" @click.prevent="tab = 'shell'; hosts(); shell.term.focus()">ssm</a>
 <a href=# :aria-current="tab == 'claude'" @click.prevent="tab = 'claude'; claude.open || claude.connect('/shell/claude'); claude.term.focus()">claude</a>
 </div>
 <div id=panes>
