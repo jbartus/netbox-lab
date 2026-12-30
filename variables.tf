@@ -10,6 +10,11 @@ variable "catcenter_ssh_password" {
   description = "Password for the Catalyst Center maglev (SSH) user."
 }
 
+variable "dns_zone" {
+  type        = string
+  description = "Existing public Route 53 zone; hosts get <name>-<whoami>.<zone> records."
+}
+
 variable "enable_aap" {
   type    = bool
   default = false

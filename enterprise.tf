@@ -84,6 +84,11 @@ resource "aws_iam_user_policy" "backup" {
   })
 }
 
+locals {
+  enterprise_hostname    = "enterprise-${data.external.whoami.result.username}.${var.dns_zone}"
+  enterprise_ui_hostname = "enterprise-ui-${data.external.whoami.result.username}.${var.dns_zone}"
+}
+
 resource "aws_instance" "enterprise_instance" {
   count                       = var.enable_enterprise ? 1 : 0
   ami                         = data.aws_ssm_parameter.al2023_ami_x86-64.value
@@ -95,8 +100,11 @@ resource "aws_instance" "enterprise_instance" {
     enterprise_license_id       = var.enterprise_license_id,
     enterprise_console_password = var.enterprise_console_password,
     enterprise_admin_password   = var.enterprise_admin_password,
+    netbox_hostname             = local.enterprise_hostname,
     config_yaml = templatefile("${path.module}/enterprise-config.yaml.tpl", {
       enterprise_admin_password = var.enterprise_admin_password
+      netbox_hostname           = local.enterprise_hostname
+      ui_hostname               = local.enterprise_ui_hostname
       ca_cert_pem               = local.mitmproxy_ca_cert
       # interim workaround for the empty-lowercase-proxy-env bug
       proxy_url = local.mitmproxy_proxy_url
@@ -124,14 +132,36 @@ resource "aws_instance" "enterprise_instance" {
   }
 }
 
+resource "aws_route53_record" "enterprise" {
+  count   = var.enable_enterprise ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = local.enterprise_hostname
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.enterprise_instance[0].public_ip]
+}
+
+resource "aws_route53_record" "enterprise_ui" {
+  count   = var.enable_enterprise ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = local.enterprise_ui_hostname
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.enterprise_instance[0].public_ip]
+}
+
 output "enterprise_ssm_command" {
   value = var.enable_enterprise ? "aws ssm start-session --target ${aws_instance.enterprise_instance[0].id}" : null
 }
 
 output "enterprise_console_url" {
-  value = var.enable_enterprise ? "https://${aws_instance.enterprise_instance[0].public_ip}:30000" : null
+  value = var.enable_enterprise ? "https://${aws_route53_record.enterprise[0].fqdn}:30000" : null
+}
+
+output "enterprise_platform_ui_url" {
+  value = var.enable_enterprise ? "https://${aws_route53_record.enterprise_ui[0].fqdn}" : null
 }
 
 output "enterprise_webui_url" {
-  value = var.enable_enterprise ? "https://${aws_instance.enterprise_instance[0].public_ip}" : null
+  value = var.enable_enterprise ? "https://${aws_route53_record.enterprise[0].fqdn}" : null
 }

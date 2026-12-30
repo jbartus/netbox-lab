@@ -76,6 +76,9 @@ until ./netbox-enterprise shell -c "kubectl exec -n kotsadm deploy/kotsadm -- /k
   --access-key-id ${access_key_id} \
   --secret-access-key ${secret_access_key}"; do sleep 30; done
 
+export KUBECONFIG=/var/lib/embedded-cluster/k0s/pki/admin.conf
+export PATH=/var/lib/embedded-cluster/bin:$PATH
+
 %{ if enable_orb ~}
 # mint a diode ingest credential and publish it to s3 for the orb host to fetch
 # this is the same call the Client Credentials > Add button makes in the web ui
@@ -89,19 +92,15 @@ EOF
 # retry until netbox is up and diode's hydra is actually issuing tokens -- the
 # deployments report Available well before that. manage.py shell mixes a startup
 # banner into stdout, so keep the whole thing and pick the two lines we want out
-export KUBECONFIG=/var/lib/embedded-cluster/k0s/pki/admin.conf
-export PATH=/var/lib/embedded-cluster/bin:$PATH
 until MINT_OUTPUT=$(kubectl exec -i -n kotsadm deploy/netbox-netbox -c netbox -- /opt/netbox/netbox/manage.py shell < mint-diode-creds.py); do sleep 30; done
 CLIENT_ID=$(awk '/^CLIENT_ID/ {print $2}' <<< "$MINT_OUTPUT")
 CLIENT_SECRET=$(awk '/^CLIENT_SECRET/ {print $2}' <<< "$MINT_OUTPUT")
 # the orb host's scan.sh downloads this as its .env
-# (with the proxy, TLS by name -- mitmproxy needs a name to mint a cert for)
+# by name: netbox only answers on its hostnames, and mitmproxy needs a name to mint a cert for
 # no /diode path: nbe 2.6's gateway routes grpc only at /diode.v1.IngesterService/
 cat << EOF > diode.env
-%{ if proxy_url != "" ~}
-DIODE_SERVER=grpcs://$(hostname -f)
-%{ else ~}
-DIODE_SERVER=grpcs://$(hostname -I | awk '{print $1}')
+DIODE_SERVER=grpcs://${netbox_hostname}
+%{ if proxy_url == "" ~}
 DIODE_SKIP_TLS_VERIFY=true
 %{ endif ~}
 DIODE_CLIENT_ID=$CLIENT_ID
@@ -113,11 +112,11 @@ aws s3 cp diode.env "s3://${bucket}/diode.env"
 
 # admin api token for post-install setup -- retry until netbox answers
 dnf -y install jq
-until RESP=$(curl -skf -X POST https://localhost/api/users/tokens/provision/ \
+until RESP=$(curl -skf -X POST https://${netbox_hostname}/api/users/tokens/provision/ \
   -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"${enterprise_admin_password}"}'); do sleep 30; done
 TOKEN="nbt_$(jq -r .key <<< "$RESP").$(jq -r .token <<< "$RESP")"
-nb() { curl -skf -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' "https://localhost/api/$1" -d "$2"; }
+nb() { curl -skf -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' "https://${netbox_hostname}/api/$1" -d "$2"; }
 
 # change management policy: one admin approval required to merge a branch
 POLICY_ID=$(nb plugins/changes/policies/ '{"name": "require-approval", "is_default": true}' | jq -r .id)
@@ -125,10 +124,25 @@ nb plugins/changes/policy-rules/ "{\"policy\": $POLICY_ID, \"name\": \"at-least-
 
 # hand the api token to the orb and aap hosts, which wait for this file
 cat << EOF > netbox.env
-NETBOX_API=https://$(hostname -I | awk '{print $1}')/
+NETBOX_API=https://${netbox_hostname}/
 NETBOX_TOKEN=$TOKEN
 EOF
 aws s3 cp netbox.env "s3://${bucket}/netbox.env"
+
+# platform ui: a regular user with view-all for visual explorer to be linked to, since superusers can't be linked
+VIEWER_ID=$(nb users/users/ "{\"username\": \"ve-viewer\", \"password\": \"$(openssl rand -base64 24)\"}" | jq -r .id)
+OBJECT_TYPES=$(curl -skf -H "Authorization: Bearer $TOKEN" "https://${netbox_hostname}/api/core/object-types/?limit=1000&brief=1" | jq -c '[.results[] | "\(.app_label).\(.model)"]')
+nb users/permissions/ "{\"name\": \"ve-viewer\", \"actions\": [\"view\"], \"object_types\": $OBJECT_TYPES, \"users\": [$VIEWER_ID]}"
+
+# platform ui: clear the built-in admin's forced authenticator setup and password change, once keycloak has the account
+KC=https://$(kubectl -n kotsadm get svc netbox-keycloak-service -o jsonpath='{.spec.clusterIP}'):8443/sso
+KC_USER=$(kubectl -n kotsadm get secret netbox-keycloak-admin -o jsonpath='{.data.username}' | base64 -d)
+KC_PASS=$(kubectl -n kotsadm get secret netbox-keycloak-admin -o jsonpath='{.data.password}' | base64 -d)
+KC_ADMIN=$KC/admin/realms/netbox/users/777c2c5e-9b3c-4719-9d00-195f7d4f65a0
+kc() { curl -skf --noproxy '*' "$@"; }
+until KC_TOKEN=$(kc $KC/realms/master/protocol/openid-connect/token -d grant_type=password -d client_id=admin-cli --data-urlencode "username=$KC_USER" --data-urlencode "password=$KC_PASS" | jq -r .access_token) \
+  && kc -H "Authorization: Bearer $KC_TOKEN" $KC_ADMIN | jq '.requiredActions = []' \
+  | kc -X PUT -H "Authorization: Bearer $KC_TOKEN" -H 'Content-Type: application/json' $KC_ADMIN -d @-; do sleep 30; done
 
 %{ if enable_msft_dns_dhcp ~}
 # pre-populate the msft dhcp & dns discovery integrations's custom fields so we dont have to do the bootstrap round

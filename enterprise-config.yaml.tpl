@@ -6,6 +6,12 @@ spec:
       value: ACCEPT
     superuser_password:
       valuePlaintext: ${enterprise_admin_password}
+    hostname:
+      value: ${netbox_hostname}
+    ui_enabled:
+      value: "1"
+    ui_hostname:
+      value: ${ui_hostname}
     netbox_configuration_py:
       value: |
         AUTH_PASSWORD_VALIDATORS = []

@@ -16,6 +16,10 @@ data "external" "whoami" {
   program = ["sh", "-c", "echo '{\"username\":\"'$(whoami)'\"}'"]
 }
 
+data "aws_route53_zone" "lab" {
+  name = var.dns_zone
+}
+
 # admin consoles (grafana, kots) only open to whoever ran the apply
 data "http" "my_ip" {
   url = "https://checkip.amazonaws.com"
