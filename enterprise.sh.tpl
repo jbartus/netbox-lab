@@ -134,15 +134,15 @@ VIEWER_ID=$(nb users/users/ "{\"username\": \"ve-viewer\", \"password\": \"$(ope
 OBJECT_TYPES=$(curl -skf -H "Authorization: Bearer $TOKEN" "https://${netbox_hostname}/api/core/object-types/?limit=1000&brief=1" | jq -c '[.results[] | "\(.app_label).\(.model)"]')
 nb users/permissions/ "{\"name\": \"ve-viewer\", \"actions\": [\"view\"], \"object_types\": $OBJECT_TYPES, \"users\": [$VIEWER_ID]}"
 
-# platform ui: clear the built-in admin's forced authenticator setup and password change, once keycloak has the account
-KC=https://$(kubectl -n kotsadm get svc netbox-keycloak-service -o jsonpath='{.spec.clusterIP}'):8443/sso
-KC_USER=$(kubectl -n kotsadm get secret netbox-keycloak-admin -o jsonpath='{.data.username}' | base64 -d)
-KC_PASS=$(kubectl -n kotsadm get secret netbox-keycloak-admin -o jsonpath='{.data.password}' | base64 -d)
-KC_ADMIN=$KC/admin/realms/netbox/users/777c2c5e-9b3c-4719-9d00-195f7d4f65a0
-kc() { curl -skf --noproxy '*' "$@"; }
-until KC_TOKEN=$(kc $KC/realms/master/protocol/openid-connect/token -d grant_type=password -d client_id=admin-cli --data-urlencode "username=$KC_USER" --data-urlencode "password=$KC_PASS" | jq -r .access_token) \
-  && kc -H "Authorization: Bearer $KC_TOKEN" $KC_ADMIN | jq '.requiredActions = []' \
-  | kc -X PUT -H "Authorization: Bearer $KC_TOKEN" -H 'Content-Type: application/json' $KC_ADMIN -d @-; do sleep 30; done
+# platform ui: clear the built-in admin's forced authenticator setup and password change, with keycloak's own admin cli
+cat << 'EOF' > keycloak-skip-first-login-steps.sh
+cd /opt/keycloak/bin
+./kcadm.sh config credentials --insecure --config /tmp/kcadm.config --server https://netbox-keycloak-service:8443/sso --realm master --user $KC_BOOTSTRAP_ADMIN_USERNAME --password $KC_BOOTSTRAP_ADMIN_PASSWORD
+./kcadm.sh update --insecure --config /tmp/kcadm.config users/777c2c5e-9b3c-4719-9d00-195f7d4f65a0 --target-realm netbox --set 'requiredActions=[]'
+EOF
+
+# retry until keycloak has created the account, a little after netbox comes up
+until kubectl exec -i -n kotsadm netbox-keycloak-0 -- bash < keycloak-skip-first-login-steps.sh; do sleep 30; done
 
 %{ if enable_msft_dns_dhcp ~}
 # pre-populate the msft dhcp & dns discovery integrations's custom fields so we dont have to do the bootstrap round
