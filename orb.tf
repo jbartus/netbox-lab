@@ -74,6 +74,15 @@ output "orb_ssm_command" {
   value = var.enable_orb ? "aws ssm start-session --target ${aws_instance.orb_instance[0].id}" : null
 }
 
+resource "aws_route53_record" "orb" {
+  count   = var.enable_orb ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = "orb-${data.external.whoami.result.username}.${var.dns_zone}"
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.orb_instance[0].public_ip]
+}
+
 output "grafana_url" {
-  value = var.enable_orb ? "http://${aws_instance.orb_instance[0].public_ip}:3000" : null
+  value = var.enable_orb ? "http://${aws_route53_record.orb[0].fqdn}:3000" : null
 }

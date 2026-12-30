@@ -137,10 +137,19 @@ output "catcenter_public_ip" {
   value = var.enable_catcenter ? aws_instance.catcenter_instance[0].public_ip : null
 }
 
+resource "aws_route53_record" "catcenter" {
+  count   = var.enable_catcenter ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = "catcenter-${data.external.whoami.result.username}.${var.dns_zone}"
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.catcenter_instance[0].public_ip]
+}
+
 output "catcenter_ssh" {
-  value = var.enable_catcenter ? "ssh -i catcenter-temp.pem maglev@${aws_instance.catcenter_instance[0].public_ip} -p 2222" : null
+  value = var.enable_catcenter ? "ssh -i catcenter-temp.pem maglev@${aws_route53_record.catcenter[0].fqdn} -p 2222" : null
 }
 
 output "catcenter_gui" {
-  value = var.enable_catcenter ? "https://${aws_instance.catcenter_instance[0].public_ip} (admin / P@ssword9 — change on first login)" : null
+  value = var.enable_catcenter ? "https://${aws_route53_record.catcenter[0].fqdn} (admin / P@ssword9 — change on first login)" : null
 }

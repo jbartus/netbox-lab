@@ -76,6 +76,15 @@ output "aap_ssm_command" {
   value = var.enable_aap ? "aws ssm start-session --target ${aws_instance.aap_instance[0].id}" : null
 }
 
+resource "aws_route53_record" "aap" {
+  count   = var.enable_aap ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = "aap-${data.external.whoami.result.username}.${var.dns_zone}"
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.aap_instance[0].public_ip]
+}
+
 output "aap_url" {
-  value = var.enable_aap ? "https://${aws_instance.aap_instance[0].public_ip}" : null
+  value = var.enable_aap ? "https://${aws_route53_record.aap[0].fqdn}" : null
 }

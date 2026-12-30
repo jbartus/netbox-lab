@@ -41,6 +41,15 @@ output "community_ssm_command" {
   value = var.enable_community ? "aws ssm start-session --target ${aws_instance.community_instance[0].id}" : null
 }
 
+resource "aws_route53_record" "community" {
+  count   = var.enable_community ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = "community-${data.external.whoami.result.username}.${var.dns_zone}"
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.community_instance[0].public_ip]
+}
+
 output "community_url" {
-  value = var.enable_community ? "https://${aws_instance.community_instance[0].public_ip}" : null
+  value = var.enable_community ? "https://${aws_route53_record.community[0].fqdn}" : null
 }

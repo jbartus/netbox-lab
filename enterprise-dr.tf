@@ -29,6 +29,15 @@ output "enterprise_dr_ssm_command" {
   value = var.enable_enterprise && var.enable_enterprise_dr ? "aws ssm start-session --target ${aws_instance.enterprise_dr_instance[0].id}" : null
 }
 
+resource "aws_route53_record" "enterprise_dr" {
+  count   = var.enable_enterprise && var.enable_enterprise_dr ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = "enterprise-dr-${data.external.whoami.result.username}.${var.dns_zone}"
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.enterprise_dr_instance[0].public_ip]
+}
+
 output "enterprise_dr_webui_url" {
-  value = var.enable_enterprise && var.enable_enterprise_dr ? "https://${aws_instance.enterprise_dr_instance[0].public_ip}" : null
+  value = var.enable_enterprise && var.enable_enterprise_dr ? "https://${aws_route53_record.enterprise_dr[0].fqdn}" : null
 }

@@ -70,6 +70,15 @@ resource "aws_instance" "f5_instance" {
   }
 }
 
+resource "aws_route53_record" "f5" {
+  count   = var.enable_f5 ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = "f5-${data.external.whoami.result.username}.${var.dns_zone}"
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.f5_instance[0].public_ip]
+}
+
 output "f5_url" {
-  value = var.enable_f5 ? "https://${aws_instance.f5_instance[0].public_ip}:8443" : null
+  value = var.enable_f5 ? "https://${aws_route53_record.f5[0].fqdn}:8443" : null
 }

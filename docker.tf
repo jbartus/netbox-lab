@@ -39,6 +39,15 @@ output "docker_ssm_command" {
   value = var.enable_docker ? "aws ssm start-session --target ${aws_instance.docker_instance[0].id}" : null
 }
 
+resource "aws_route53_record" "docker" {
+  count   = var.enable_docker ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = "docker-${data.external.whoami.result.username}.${var.dns_zone}"
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.docker_instance[0].public_ip]
+}
+
 output "docker_url" {
-  value = var.enable_docker ? "http://${aws_instance.docker_instance[0].public_ip}:8000" : null
+  value = var.enable_docker ? "http://${aws_route53_record.docker[0].fqdn}:8000" : null
 }

@@ -39,6 +39,15 @@ output "keycloak_ssm_command" {
   value = var.enable_saml ? "aws ssm start-session --target ${aws_instance.keycloak_instance[0].id}" : null
 }
 
+resource "aws_route53_record" "keycloak" {
+  count   = var.enable_saml ? 1 : 0
+  zone_id = data.aws_route53_zone.lab.zone_id
+  name    = "keycloak-${data.external.whoami.result.username}.${var.dns_zone}"
+  type    = "A"
+  ttl     = 60
+  records = [aws_instance.keycloak_instance[0].public_ip]
+}
+
 output "keycloak_url" {
-  value = var.enable_saml ? "https://${aws_instance.keycloak_instance[0].public_ip}/admin" : null
+  value = var.enable_saml ? "https://${aws_route53_record.keycloak[0].fqdn}/admin" : null
 }
