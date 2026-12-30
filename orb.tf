@@ -77,7 +77,3 @@ output "orb_ssm_command" {
 output "grafana_url" {
   value = var.enable_orb ? "http://${aws_instance.orb_instance[0].public_ip}:3000" : null
 }
-
-output "orb_ssm_url" {
-  value = var.enable_orb ? "https://${data.aws_region.current.region}.console.aws.amazon.com/systems-manager/session-manager/${aws_instance.orb_instance[0].id}?region=${data.aws_region.current.region}" : null
-}
