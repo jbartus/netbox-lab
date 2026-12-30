@@ -9,6 +9,6 @@ module "vpc" {
   azs                = slice(data.aws_availability_zones.available.names, 0, 3)
   public_subnets     = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
   private_subnets    = ["10.0.11.0/24", "10.0.12.0/24", "10.0.13.0/24"]
-  enable_nat_gateway = true
+  enable_nat_gateway = var.enable_eks # only the eks nodes need outbound from the private subnets
   single_nat_gateway = true
 }
