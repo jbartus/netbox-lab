@@ -23,7 +23,7 @@ module "eks" {
       min_size       = 3
       max_size       = 6
       desired_size   = 3
-      instance_types = ["m7i.large", "m7i-flex.large", "m7a.large"]
+      instance_types = ["m7i.xlarge", "m7i-flex.xlarge", "m7a.xlarge"]
       capacity_type  = "SPOT"
     }
   }
