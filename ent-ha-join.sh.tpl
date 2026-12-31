@@ -8,7 +8,7 @@ cd /root
 until aws s3 cp s3://${bucket}/${wait_for} .; do sleep 15; done
 
 # get the join command from the s3 bucket
-aws s3 cp s3://${bucket}/${node}.sh join.sh
+aws s3 cp s3://${bucket}/join.sh join.sh
 
 # add a --yes to prevent the prompt hanging the script
 sed -i '/netbox-enterprise join /s/$/ --yes/' join.sh
