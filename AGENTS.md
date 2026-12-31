@@ -31,6 +31,7 @@ Read the relevant `.tf` and `.sh.tpl` before predicting what the lab will do; th
 4. `dns_zone` must be a public Route 53 zone that already exists in the account. Hosts get `<name>-<your username>.<zone>` records, which is what lets several people share one account.
 5. NetBox Enterprise needs `enterprise_license_id`.
 6. Some components need a vendor download dropped in a gitignored folder before `apply`, because the vendors do not allow redistribution: the Arista cEOS image in `clab-images/`, the AAP installer tar in `aap/`.
+7. Install the NetBox Labs agent skills, which cover NetBox itself (discovery, assurance, the API): https://github.com/netboxlabs/skills
 
 # Build, use, destroy
 
