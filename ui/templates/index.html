@@ -33,6 +33,7 @@ form{flex:1;min-height:0;padding:1em;overflow:auto;margin:0}
 .tabs{display:flex;gap:1.5em;border-bottom:1px solid var(--pico-muted-border-color);margin-bottom:1em}
 .tabs a{padding:.5em 0;text-decoration:none;color:var(--pico-muted-color);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs a[aria-current]{color:var(--pico-primary);border-color:var(--pico-primary)}
+label[data-tip]:not(:has(:focus)):hover::after{content:attr(data-tip);position:fixed;left:calc(34% + 1em);top:4.5em;max-width:40em;z-index:4;pointer-events:none;padding:.75em 1em;border-radius:var(--pico-border-radius);background:var(--pico-contrast-background);color:var(--pico-contrast-inverse)}
 </style>
 </head>
 <body>
@@ -53,10 +54,10 @@ form{flex:1;min-height:0;padding:1em;overflow:auto;margin:0}
 <a href=# :aria-current="tab == 'strings'" @click.prevent="tab = 'strings'">strings</a>
 </div>
 <div x-show="tab == 'bools'">
-{% for k, v in bools %}<label><input type=checkbox role=switch name="{{ k }}" hx-post=/save hx-swap=none {{ 'checked' if v == 'true' }}> {{ k.removeprefix('enable_') }}</label>
+{% for k, v in bools %}<label{% if descs[k] %} data-tip="{{ descs[k] }}"{% endif %}><input type=checkbox role=switch name="{{ k }}" hx-post=/save hx-swap=none {{ 'checked' if v == 'true' }}> {{ k.removeprefix('enable_') }}</label>
 {% endfor %}</div>
 <div x-show="tab == 'strings'">
-{% for k, v in strs %}<label>{{ k }}<input name="{{ k }}" value="{{ v }}" hx-post=/save hx-trigger="input delay:1s, change" hx-swap=none></label>
+{% for k, v in strs %}<label{% if descs[k] %} data-tip="{{ descs[k] }}"{% endif %}>{{ k }}<input name="{{ k }}" value="{{ v }}" hx-post=/save hx-trigger="input delay:1s, change" hx-swap=none></label>
 {% endfor %}</div>
 </form>
 </div>

@@ -80,7 +80,8 @@ def values():
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
     _, bools, strs = parse()
-    return templates.TemplateResponse(request, "index.html", {"bools": bools, "strs": strs})
+    descs = dict(re.findall(r'variable "(\w+)" {[^}]*?description\s*=\s*"(.*)"', (ROOT / "variables.tf").read_text()))
+    return templates.TemplateResponse(request, "index.html", {"bools": bools, "strs": strs, "descs": descs})
 
 
 @app.post("/save")
