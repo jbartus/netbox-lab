@@ -3,7 +3,8 @@
 license=$(grep enterprise_license_id terraform.tfvars | awk '{print $3}' | sed 's/"//g')
 repo=oci://registry.enterprise.netboxlabs.com/netbox-enterprise/stable-v2
 
-helm registry login registry.enterprise.netboxlabs.com --username $license --password-stdin <<< $license
+# note: the username is ignored, only the license id matters
+helm registry login registry.enterprise.netboxlabs.com --username ignored --password-stdin <<< $license
 
 # the crd charts go first, the last chart is the operator
 for chart in netbox-enterprise-crds netbox-enterprise-crds-pgo netbox-enterprise-crds-redis netbox-enterprise; do
