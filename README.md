@@ -111,7 +111,7 @@ https://helm.sh/docs/intro/install/#from-apt-debianubuntu
 - `msft-dns-dhcp.tf` and `msft-dns-dhcp.ps1` setup a standalone windows server 2022 running both DNS and DHCP.  acts as a combined data source for the [NetBox Microsoft DNS integration](https://netboxlabs.com/docs/integrations/ms-dns/getting-started/) and the [NetBox Microsoft DHCP integration](https://netboxlabs.com/docs/integrations/ms-dhcp/getting-started/)
 - `eks.tf` sets up a small EKS cluster running on spot instances
 - `community-helm.sh` sets up netbox community using an external RDS db from `postgres.tf`
-- `enterprise-helm.sh` and `enterprise-values.yaml` setup netbox enterprise on EKS
+- `enterprise-helm.sh` sets up netbox enterprise on EKS with the v2 helm charts, `enterprise-helm-cleanup.sh` removes it
 - `ad-ldap.tf` and `ad-ldap.ps1` setup a windows domain controller to act as an LDAP authentication source, which works with the example config in `ad-ldap-config.txt` placed in the Advanced Settings section of the Enterprise console
 - `keycloak.tf` and `keyloak.sh` setup a keycloak server for SAML authentication, with a base/starter (that requires filling out a few things) in `saml-config.txt`  (note: you will also have to edit the redirect url in keycloak)
 - `rhel.tf` and `ubuntu.tf` are just plain/bare standalone VMs for when I need to test specific-distro things

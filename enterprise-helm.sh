@@ -1,16 +1,21 @@
 #!/bin/bash
 
-helm install netbox-enterprise oci://registry.enterprise.netboxlabs.com/netbox-enterprise/stable/netbox-enterprise \
-  --namespace netbox-enterprise \
-  --create-namespace \
-  --set global.license.id=$(grep enterprise_license_id terraform.tfvars | awk '{print $3}' | sed 's/"//g') \
-  --values enterprise-values.yaml
+license=$(grep enterprise_license_id terraform.tfvars | awk '{print $3}' | sed 's/"//g')
+repo=oci://registry.enterprise.netboxlabs.com/netbox-enterprise/stable-v2
 
-kubectl -n netbox-enterprise wait \
-  --for=condition=Ready pod -l app.kubernetes.io/name=netbox,app.kubernetes.io/component=netbox \
-  --timeout=10m
+helm registry login registry.enterprise.netboxlabs.com --username $license --password-stdin <<< $license
 
-kubectl -n netbox-enterprise get secret netbox-enterprise-secret-config -o jsonpath="{.data.password}" | base64 --decode
+# the crd charts go first, the last chart is the operator
+for chart in netbox-enterprise-crds netbox-enterprise-crds-pgo netbox-enterprise-crds-redis netbox-enterprise; do
+  helm install $chart $repo/$chart --version 2.7.0 --namespace netbox --create-namespace
+done
+
+# the operator builds netbox from this resource
+curl -sL https://netboxlabs.com/docs/files/helm/examples/netbox-managed.yaml | sed 's/namespace: default/namespace: netbox/' | kubectl apply -f -
+
+kubectl -n netbox wait --for=condition=Ready netboxenterprise/netbox-managed --timeout=20m
+
+kubectl -n netbox get secret netbox-managed-netbox-superuser -o jsonpath="{.data.password}" | base64 --decode
 
 echo # newline
-echo "kubectl port-forward -n netbox-enterprise svc/netbox-enterprise 8080:80"
+echo "kubectl -n netbox port-forward svc/netbox-managed-netbox 8080:80"
