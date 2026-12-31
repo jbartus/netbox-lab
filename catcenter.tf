@@ -86,6 +86,7 @@ locals {
   EOF
 }
 
+# ebs_block_device on the instance replans forever on volumes baked into the image
 resource "aws_launch_template" "catcenter" {
   count = var.enable_catcenter ? 1 : 0
   name  = "catcenter"

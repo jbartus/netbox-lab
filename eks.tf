@@ -53,6 +53,7 @@ resource "null_resource" "kubectl" {
   }
 }
 
+# netbox's charts need a default storageclass, and eks doesn't mark one
 resource "null_resource" "annotate_storageclass" {
   count      = var.enable_eks ? 1 : 0
   depends_on = [null_resource.kubectl]

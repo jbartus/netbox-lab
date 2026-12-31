@@ -10,7 +10,7 @@ cd /root
 export http_proxy="${proxy_url}" https_proxy="${proxy_url}"
 export no_proxy="localhost,127.0.0.1,169.254.169.254" NO_PROXY="localhost,127.0.0.1,169.254.169.254"
 
-# add the tls proxy cert to this hosts trust store
+# add the tls proxy cert to this hosts trust store, the installer's --private-ca doesn't reach containerd
 cat > /etc/pki/ca-trust/source/anchors/mitmproxy-ca-cert.pem << 'CACERT'
 ${ca_cert_pem}
 CACERT

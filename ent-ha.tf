@@ -57,8 +57,8 @@ resource "aws_vpc_security_group_ingress_rule" "ent_ha_cluster" {
 }
 
 # --- nodes ----------------------------------------------------------------
-# node1 installs and publishes join commands to s3. node2 and node3 wait on the
-# previous node's marker file, join, then publish their own.
+# node1 installs and publishes the join command to s3. node2 and node3 wait on the
+# previous node's marker file, then join.
 
 resource "aws_instance" "ent_ha_node1" {
   count                       = var.enable_ent_ha ? 1 : 0

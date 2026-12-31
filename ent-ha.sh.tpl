@@ -25,7 +25,8 @@ aws s3 cp join.sh s3://${bucket}/
 touch node1.done
 aws s3 cp node1.done s3://${bucket}/
 
-# once node3 has joined and every node is ready, switch file storage to in-cluster (garage) -- what the console's config form does, via the kotsadm pod's /kots
+# switch file storage to in-cluster (garage) the way the console's config form does, via the kotsadm pod's /kots
+# only once every node is ready: any earlier and all three garage pods land on node1 for good
 until aws s3 cp s3://${bucket}/node3.done .; do sleep 15; done
 ./netbox-enterprise shell -c "kubectl wait nodes --all --for=condition=Ready --timeout=10m"
 ./netbox-enterprise shell -c "kubectl exec -n kotsadm deploy/kotsadm -- /kots set config netbox-enterprise storage_backend=in-cluster --namespace kotsadm --deploy"
