@@ -103,3 +103,7 @@ It tests four separate things, two per VM:
 - Orb, sending out: can the agent then reach its Diode endpoint through the proxy?
 - Enterprise, pulling in: can the installer download everything it needs and pull all its images through the proxy?
 - Enterprise, sending out: once installed, can it connect outbound through the proxy for its license check, phoning home, and producing a support bundle?
+
+## Orb (`enable_orb`)
+
+Discovery does not start on its own. Run `./scan.sh` in the root shell on the orb VM.

@@ -16,6 +16,7 @@ curl -sL https://netboxlabs.com/docs/files/helm/examples/netbox-managed.yaml | s
 
 kubectl -n netbox wait --for=condition=Ready netboxenterprise/netbox-managed --timeout=20m
 
+echo -n "admin / "
 kubectl -n netbox get secret netbox-managed-netbox-superuser -o jsonpath="{.data.password}" | base64 --decode
 
 echo # newline
