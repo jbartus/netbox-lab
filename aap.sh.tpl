@@ -43,6 +43,7 @@ postgresql_admin_password=${admin_password}
 registry_username=${registry_user}
 registry_password=${registry_token}
 redis_mode=standalone
+# the 2.7 installer fails preflight without this
 automationmetrics_skip_install=true
 gateway_admin_password=${admin_password}
 gateway_pg_password=${admin_password}
