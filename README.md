@@ -10,11 +10,22 @@ it is all written/designed with the expectation that the environment be SHORT LI
 nothing in here is to be taken as best practice or production level config.
 
 # how to use it
-1. `cp terraform.tfvars.example terraform.tfvars`
-2. `ui/ui.sh` opens the lab's web page
-3. sign in to aws, tick what you want, hit `init` then `apply`
-4. do your hacking/testing/demo from the links and shell tabs it gives you
-5. hit `destroy`
+1. clone this repo and `cd` into it
+   ```
+   git clone https://github.com/jbartus/netbox-lab.git
+   cd netbox-lab
+   ```
+1. copy the example variables file to your own
+   ```
+   cp terraform.tfvars.example terraform.tfvars
+   ```
+1. start the ui, which opens the lab's web page
+   ```
+   ./ui/ui.sh
+   ```
+1. sign in to aws, tick what you want, hit `init` then `apply`
+1. do your hacking/testing/demo from the links and shell tabs it gives you
+1. hit `destroy`
 
 # everything else
 ask your agent.  `AGENTS.md` has further details for setup and debugging.
