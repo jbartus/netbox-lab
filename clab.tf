@@ -69,5 +69,5 @@ resource "aws_route" "clab_mgmt" {
 }
 
 output "clab_ssm_command" {
-  value = var.enable_clab ? "aws ssm start-session --target ${aws_instance.clab_instance[0].id}" : null
+  value = var.enable_clab ? "aws ssm start-session --target ${aws_instance.clab_instance[0].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }

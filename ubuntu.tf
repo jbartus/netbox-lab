@@ -29,5 +29,5 @@ resource "aws_instance" "ubuntu_instance" {
 }
 
 output "ubuntu_ssm_command" {
-  value = var.enable_ubuntu ? "aws ssm start-session --target ${aws_instance.ubuntu_instance[0].id}" : null
+  value = var.enable_ubuntu ? "aws ssm start-session --target ${aws_instance.ubuntu_instance[0].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }

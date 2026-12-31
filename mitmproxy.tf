@@ -44,5 +44,5 @@ resource "aws_instance" "mitmproxy_instance" {
 }
 
 output "mitmproxy_ssm_command" {
-  value = var.enable_mitmproxy ? "aws ssm start-session --target ${aws_instance.mitmproxy_instance[0].id}" : null
+  value = var.enable_mitmproxy ? "aws ssm start-session --target ${aws_instance.mitmproxy_instance[0].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }

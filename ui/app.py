@@ -126,8 +126,6 @@ async def shell(ws: WebSocket, host: str):
         tmux, cmd = CLAUDE_TMUX, "ENABLE_CLAUDEAI_MCP_SERVERS=false claude --strict-mcp-config"
     elif cmd := hosts().get(host):
         tmux = TMUX
-        # straight to a root shell, the first thing anyone does on these anyway
-        cmd += " --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'"
         # a new instance's ssm agent takes a minute or two to register, so keep trying until a session opens;
         # typing exit ends it cleanly, which ends the loop and the tmux session with it
         cmd = f"until {cmd}; do echo 'waiting for the ssm agent...'; sleep 5; done"

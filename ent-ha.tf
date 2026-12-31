@@ -224,15 +224,15 @@ output "ent_ha_nlb_url" {
 }
 
 output "ent_ha_node1_ssm_command" {
-  value = var.enable_ent_ha ? "aws ssm start-session --target ${aws_instance.ent_ha_node1[0].id}" : null
+  value = var.enable_ent_ha ? "aws ssm start-session --target ${aws_instance.ent_ha_node1[0].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }
 
 output "ent_ha_node2_ssm_command" {
-  value = var.enable_ent_ha ? "aws ssm start-session --target ${aws_instance.ent_ha_node["node2"].id}" : null
+  value = var.enable_ent_ha ? "aws ssm start-session --target ${aws_instance.ent_ha_node["node2"].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }
 
 output "ent_ha_node3_ssm_command" {
-  value = var.enable_ent_ha ? "aws ssm start-session --target ${aws_instance.ent_ha_node["node3"].id}" : null
+  value = var.enable_ent_ha ? "aws ssm start-session --target ${aws_instance.ent_ha_node["node3"].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }
 
 output "ent_ha_node1_console_url" {

@@ -31,5 +31,5 @@ resource "aws_instance" "rhel_instance" {
 }
 
 output "rhel_ssm_command" {
-  value = var.enable_rhel ? "aws ssm start-session --target ${aws_instance.rhel_instance[0].id}" : null
+  value = var.enable_rhel ? "aws ssm start-session --target ${aws_instance.rhel_instance[0].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }

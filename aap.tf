@@ -73,7 +73,7 @@ resource "aws_instance" "aap_instance" {
 }
 
 output "aap_ssm_command" {
-  value = var.enable_aap ? "aws ssm start-session --target ${aws_instance.aap_instance[0].id}" : null
+  value = var.enable_aap ? "aws ssm start-session --target ${aws_instance.aap_instance[0].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }
 
 resource "aws_route53_record" "aap" {

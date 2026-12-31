@@ -151,7 +151,7 @@ resource "aws_route53_record" "enterprise_ui" {
 }
 
 output "enterprise_ssm_command" {
-  value = var.enable_enterprise ? "aws ssm start-session --target ${aws_instance.enterprise_instance[0].id}" : null
+  value = var.enable_enterprise ? "aws ssm start-session --target ${aws_instance.enterprise_instance[0].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }
 
 output "enterprise_console_url" {

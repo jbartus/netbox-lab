@@ -38,7 +38,7 @@ resource "aws_instance" "community_instance" {
 }
 
 output "community_ssm_command" {
-  value = var.enable_community ? "aws ssm start-session --target ${aws_instance.community_instance[0].id}" : null
+  value = var.enable_community ? "aws ssm start-session --target ${aws_instance.community_instance[0].id} --document-name AWS-StartInteractiveCommand --parameters command='sudo -i'" : null
 }
 
 resource "aws_route53_record" "community" {
