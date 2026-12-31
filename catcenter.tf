@@ -56,7 +56,7 @@ resource "tls_private_key" "catcenter" {
 
 resource "aws_key_pair" "catcenter" {
   count      = var.enable_catcenter ? 1 : 0
-  key_name   = "catcenter-temp"
+  key_name   = "catcenter-${data.external.whoami.result.username}"
   public_key = tls_private_key.catcenter[0].public_key_openssh
 }
 
@@ -89,7 +89,7 @@ locals {
 # ebs_block_device on the instance replans forever on volumes baked into the image
 resource "aws_launch_template" "catcenter" {
   count = var.enable_catcenter ? 1 : 0
-  name  = "catcenter"
+  name  = "catcenter-${data.external.whoami.result.username}"
 
   block_device_mappings {
     device_name = "/dev/sda1"
