@@ -26,7 +26,7 @@ Read the relevant `.tf` and `.sh.tpl` before predicting what the lab will do; th
    - session manager plugin: https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-debian-and-ubuntu.html
    - kubectl: `sudo apt install -y kubectl`
    - helm: https://helm.sh/docs/intro/install/#from-apt-debianubuntu
-2. AWS credentials that work: `aws sts get-caller-identity`.
+2. AWS credentials that work: `aws sts get-caller-identity`. The `[default]` profile in `~/.aws/config` must be an SSO profile that `aws sso login` can refresh, because the UI's sign-in button runs exactly that. The region comes from that profile; nothing in the repo sets one.
 3. `terraform init`, then `cp terraform.tfvars.example terraform.tfvars` and edit it.
 4. `dns_zone` must be a public Route 53 zone that already exists in the account. Hosts get `<name>-<your username>.<zone>` records, which is what lets several people share one account.
 5. NetBox Enterprise needs `enterprise_license_id`.
