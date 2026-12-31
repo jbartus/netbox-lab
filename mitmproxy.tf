@@ -1,4 +1,5 @@
 locals {
+  # no @ in the password: containerd then skips the proxy without an error (dial tcp <ip>:443: i/o timeout)
   mitmproxy_proxy_url = var.enable_mitmproxy ? "http://testuser:passw0rd@${aws_instance.mitmproxy_instance[0].private_ip}:8080" : ""
   mitmproxy_ca_cert   = var.enable_mitmproxy ? tls_self_signed_cert.mitmproxy_ca[0].cert_pem : ""
 }
