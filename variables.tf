@@ -16,23 +16,27 @@ variable "dns_zone" {
 }
 
 variable "enable_aap" {
-  type    = bool
-  default = false
+  description = "Ansible Automation Platform 2.7 on RHEL. A branch merge in NetBox triggers a job that renders and pushes switch config. Needs the installer tar in aap/ and the rh_* values. Uses enable_enterprise."
+  type        = bool
+  default     = false
 }
 
 variable "enable_c8kv" {
-  type    = bool
-  default = false
+  description = "A Cisco Catalyst 8000V router from AWS Marketplace, as a discovery target for enable_orb."
+  type        = bool
+  default     = false
 }
 
 variable "enable_catcenter" {
-  type    = bool
-  default = false
+  description = "Cisco Catalyst Center 3.1.5 from AWS Marketplace. The largest VM in the lab."
+  type        = bool
+  default     = false
 }
 
 variable "enable_clab" {
-  type    = bool
-  default = false
+  description = "Four Arista cEOS switches and two Linux hosts in containerlab on one VM, as a discovery target for enable_orb. Needs the cEOS image in clab-images/."
+  type        = bool
+  default     = false
   # mitmproxy caps orb's egress at the vpc cidr, which blackholes clab mgmt
   validation {
     condition     = !(var.enable_clab && var.enable_mitmproxy)
@@ -41,83 +45,99 @@ variable "enable_clab" {
 }
 
 variable "enable_community" {
-  type    = bool
-  default = false
+  description = "NetBox Community on one VM."
+  type        = bool
+  default     = false
 }
 
 variable "enable_community_data" {
-  type    = bool
-  default = false
+  description = "Loads demo data into enable_community."
+  type        = bool
+  default     = false
 }
 
 variable "enable_docker" {
-  type    = bool
-  default = false
+  description = "NetBox Community from the netbox-docker compose stack."
+  type        = bool
+  default     = false
 }
 
 variable "enable_eks" {
-  type    = bool
-  default = false
+  description = "A three-node EKS cluster. NetBox goes on with enterprise-helm.sh or community-helm.sh."
+  type        = bool
+  default     = false
 }
 
 variable "enable_ent_ha" {
-  type    = bool
-  default = false
+  description = "NetBox Enterprise on three nodes behind a load balancer."
+  type        = bool
+  default     = false
 }
 
 variable "enable_enterprise" {
-  type    = bool
-  default = false
+  description = "NetBox Enterprise on one VM, with backups to S3. Many other components tie back to it."
+  type        = bool
+  default     = false
 }
 
 variable "enable_enterprise_dr" {
-  type    = bool
-  default = false
+  description = "A second Enterprise VM staged to restore the backup from enable_enterprise. The restore is run by hand."
+  type        = bool
+  default     = false
 }
 
 variable "enable_f5" {
-  type    = bool
-  default = false
+  description = "An F5 BIG-IP from AWS Marketplace."
+  type        = bool
+  default     = false
 }
 
 variable "enable_ldap" {
-  type    = bool
-  default = false
+  description = "A Windows domain controller as an LDAP login source for enable_enterprise. ad-ldap-config.txt is pasted into the console by hand."
+  type        = bool
+  default     = false
 }
 
 variable "enable_mitmproxy" {
-  type    = bool
-  default = false
+  description = "A TLS-inspecting proxy. Removes direct internet access from the enable_enterprise and enable_orb VMs so everything goes through it."
+  type        = bool
+  default     = false
 }
 
 variable "enable_msft_dns_dhcp" {
-  type    = bool
-  default = false
+  description = "A Windows server running DNS and DHCP, as a source for the Microsoft DNS and DHCP integrations run by enable_orb. Needs the nbl_registry_* values."
+  type        = bool
+  default     = false
 }
 
 variable "enable_orb" {
-  type    = bool
-  default = false
+  description = "The discovery agent VM, plus Grafana. Discovers enable_c8kv, enable_clab and enable_msft_dns_dhcp when they are on, and sends results to enable_enterprise."
+  type        = bool
+  default     = false
 }
 
 variable "enable_postgres" {
-  type    = bool
-  default = false
+  description = "An RDS Postgres database, used only by community-helm.sh on enable_eks."
+  type        = bool
+  default     = false
 }
 
 variable "enable_rhel" {
-  type    = bool
-  default = false
+  description = "A bare RHEL VM for distro-specific tests."
+  type        = bool
+  default     = false
 }
 
 variable "enable_saml" {
-  type    = bool
-  default = false
+  description = "A Keycloak server as a SAML login source for enable_enterprise. saml-config.txt is filled in and pasted into the console by hand."
+  type        = bool
+  default     = false
 }
 
 variable "enable_ubuntu" {
-  type    = bool
-  default = false
+  description = "A bare Ubuntu VM for distro-specific tests."
+  type        = bool
+  default     = false
 }
 
 variable "enterprise_admin_password" {
