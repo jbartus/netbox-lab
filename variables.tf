@@ -12,7 +12,7 @@ variable "catcenter_ssh_password" {
 
 variable "dns_zone" {
   type        = string
-  description = "Existing public Route 53 zone; hosts get <name>-<whoami>.<zone> records."
+  description = "Existing public Route 53 zone; hosts get <name>-<stack>.<zone> records."
 }
 
 variable "enable_aap" {
@@ -168,6 +168,12 @@ variable "enterprise_license_id" {
     condition     = length(var.enterprise_license_id) > 0
     error_message = "NetBox Enterprise License ID must not be empty."
   }
+}
+
+variable "enterprise_version" {
+  type        = string
+  default     = ""
+  description = "A NetBox Enterprise release to install, such as 2.6.0. Empty installs the latest."
 }
 
 variable "nbl_registry_token" {

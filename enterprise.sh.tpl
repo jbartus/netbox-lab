@@ -21,8 +21,7 @@ until curl -s -o /dev/null https://app.enterprise.netboxlabs.com; do sleep 5; do
 %{ endif ~}
 
 # install netbox enterprise
-# note: the channel segment in the url is ignored, only the server-side setting matters
-curl -f "https://app.enterprise.netboxlabs.com/embedded/netbox-enterprise/ignored" -H "Authorization: ${enterprise_license_id}" -o netbox-enterprise.tgz -s
+curl -f "https://app.enterprise.netboxlabs.com/embedded/netbox-enterprise/stable-v2%{ if enterprise_version != "" }/${enterprise_version}%{ endif }" -H "Authorization: ${enterprise_license_id}" -o netbox-enterprise.tgz -s
 
 tar zxvf netbox-enterprise.tgz
 

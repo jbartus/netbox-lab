@@ -28,7 +28,7 @@ Read the relevant `.tf` and `.sh.tpl` before predicting what the lab will do; th
    - helm: https://helm.sh/docs/intro/install/#from-apt-debianubuntu
 2. AWS credentials that work: `aws sts get-caller-identity`. The `[default]` profile in `~/.aws/config` must be an SSO profile that `aws sso login` can refresh, because the UI's sign-in button runs exactly that. The region comes from that profile; nothing in the repo sets one.
 3. `terraform init`, then `cp terraform.tfvars.example terraform.tfvars` and edit it.
-4. `dns_zone` must be a public Route 53 zone that already exists in the account. Hosts get `<name>-<stack>.<zone>` records. The stack is the username plus three characters fixed at a checkout's first `apply` (`providers.tf`), which is what lets several people share one account and one person run two builds from two checkouts.
+4. `dns_zone` must be a public Route 53 zone that already exists in the account. Hosts get `<name>-<stack>.<zone>` records. The stack is the username plus three characters fixed at a checkout's first `apply` (`providers.tf`), which is what lets several people share one account and one person run two labs at once.
 5. NetBox Enterprise needs `enterprise_license_id`.
 6. Some components need a vendor download dropped in a gitignored folder before `apply`, because the vendors do not allow redistribution: the Arista cEOS image in `clab-images/`, the AAP installer tar in `aap/`.
 7. Install the NetBox Labs agent skills, which cover NetBox itself (discovery, assurance, the API): https://github.com/netboxlabs/skills
@@ -43,6 +43,7 @@ Read the relevant `.tf` and `.sh.tpl` before predicting what the lab will do; th
 - A lab stops itself 48 hours after the last `apply` (`autostop.tf`): VMs stop, EKS nodes scale to zero, the Postgres database stops. Run `apply` again to push that back 48 hours.
 - `apply` does not wake a stopped lab. Start it first (`aws ec2 start-instances`, `aws eks update-nodegroup-config --scaling-config desiredSize=3`, `aws rds start-db-instance`), then `apply`, which points the DNS names at the new public IPs. On VMs that are still stopped, `apply` fails on those records and leaves the VMs alone.
 - Stopped is not destroyed: disks, the EKS control plane and its NAT gateway keep billing.
+- To run two labs side by side, for example to compare two Enterprise versions, use a Terraform workspace per lab: `terraform workspace new v26`, then `terraform apply -var enterprise_version=2.6.0`. Each workspace is a separate lab with its own stack ID and hostnames. Check `terraform workspace show` before every `apply` or `destroy`, and destroy a workspace's lab before deleting the workspace.
 - Always destroy when done. Every resource is tagged `Owner=<username>`, `Stack=<stack>` and `Created=<time of first apply>`; in a shared account, other owners' resources belong to teammates and must be left alone.
 
 # Getting in

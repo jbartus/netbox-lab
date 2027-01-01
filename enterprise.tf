@@ -132,6 +132,7 @@ resource "aws_instance" "enterprise_instance" {
     enable_msft_dns_dhcp = var.enable_msft_dns_dhcp
     region               = data.aws_region.current.region
     dns_zone             = var.dns_zone
+    enterprise_version   = var.enterprise_version
     access_key_id        = aws_iam_access_key.backup[0].id
     secret_access_key    = aws_iam_access_key.backup[0].secret
   })

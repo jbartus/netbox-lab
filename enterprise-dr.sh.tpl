@@ -4,7 +4,7 @@ set -xeuo pipefail
 
 cd /root
 
-curl -f "https://app.enterprise.netboxlabs.com/embedded/netbox-enterprise/ignored" -H "Authorization: ${enterprise_license_id}" -o netbox-enterprise.tgz -s
+curl -f "https://app.enterprise.netboxlabs.com/embedded/netbox-enterprise/stable-v2" -H "Authorization: ${enterprise_license_id}" -o netbox-enterprise.tgz -s
 
 tar zxvf netbox-enterprise.tgz
 
