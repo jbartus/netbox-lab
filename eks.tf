@@ -20,7 +20,7 @@ module "eks" {
 
   eks_managed_node_groups = {
     spot = {
-      min_size       = 3
+      min_size       = 0 # 0 so autostop can scale it down
       max_size       = 6
       desired_size   = 3
       instance_types = ["m7i.xlarge", "m7i-flex.xlarge", "m7a.xlarge"]

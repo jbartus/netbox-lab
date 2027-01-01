@@ -40,6 +40,9 @@ Read the relevant `.tf` and `.sh.tpl` before predicting what the lab will do; th
 - A change to the repo's own files is different. The setup scripts only run on a VM's first boot, so editing a `.sh.tpl` doesn't change a VM that is already up. The only proof that a script change works is a fresh build, so test those with `destroy` then `apply` before committing.
 - For the same reason, Terraform's forced-replacement warnings do not matter here; anything that would break a fresh `apply` does.
 - How long after `apply` returns before it is usable: Community about 5 minutes, Enterprise about 10, three-node Enterprise HA about 15. An EKS cluster takes about 11 minutes inside `apply` and about 11 to destroy.
+- A lab stops itself 48 hours after the last `apply` (`autostop.tf`): VMs stop, EKS nodes scale to zero, the Postgres database stops. Run `apply` again to push that back 48 hours.
+- `apply` does not wake a stopped lab. Start it first (`aws ec2 start-instances`, `aws eks update-nodegroup-config --scaling-config desiredSize=3`, `aws rds start-db-instance`), then `apply`, which points the DNS names at the new public IPs. On VMs that are still stopped, `apply` fails on those records and leaves the VMs alone.
+- Stopped is not destroyed: disks, the EKS control plane and its NAT gateway keep billing.
 - Always destroy when done. Every resource is tagged `Owner=<username>`, `Stack=<stack>` and `Created=<time of first apply>`; in a shared account, other owners' resources belong to teammates and must be left alone.
 
 # Getting in
