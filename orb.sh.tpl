@@ -24,6 +24,13 @@ update-ca-trust
 until curl -s -o /dev/null https://quay.io/v2/; do sleep 5; done
 %{ endif ~}
 
+# first ssh to a lab device doesn't stop to ask about its host key
+cat > /etc/ssh/ssh_config.d/lab.conf << EOF
+Host 10.0.* 172.20.20.*
+    StrictHostKeyChecking accept-new
+    LogLevel ERROR
+EOF
+
 dnf -y install docker
 
 %{ if proxy_url != "" ~}
