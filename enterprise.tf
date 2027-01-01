@@ -47,6 +47,20 @@ resource "aws_vpc_security_group_ingress_rule" "enterprise_allow_30k_in" {
 }
 
 # backup credentials -- the console's backup settings form and the restore cli both take typed keys
+# lets the enterprise vm find and export the account's wildcard certificate
+resource "aws_iam_role_policy" "enterprise_tls" {
+  count = var.enable_enterprise ? 1 : 0
+  role  = aws_iam_role.ssm_instance_role.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Action   = ["acm:ListCertificates", "acm:ExportCertificate"]
+      Resource = "*"
+      Effect   = "Allow"
+    }]
+  })
+}
+
 resource "aws_iam_user" "backup" {
   count         = var.enable_enterprise ? 1 : 0
   name          = "lab-backup-${local.stack}"
@@ -117,6 +131,7 @@ resource "aws_instance" "enterprise_instance" {
     enable_orb           = var.enable_orb
     enable_msft_dns_dhcp = var.enable_msft_dns_dhcp
     region               = data.aws_region.current.region
+    dns_zone             = var.dns_zone
     access_key_id        = aws_iam_access_key.backup[0].id
     secret_access_key    = aws_iam_access_key.backup[0].secret
   })

@@ -49,7 +49,7 @@ Read the relevant `.tf` and `.sh.tpl` before predicting what the lab will do; th
 
 - `terraform output` lists URLs and SSM commands for whatever is enabled.
 - Shell: paste an `*_ssm_command` output. It opens as a root login shell, because it carries `--document-name AWS-StartInteractiveCommand --parameters command='sudo -i'`. Nobody has to type `sudo -i`, and one `exit` ends the session. The Windows host's command has no such flags, since Windows has no `sudo`.
-- Certificates are self-signed, so browsers warn. That is expected.
+- Certificates are self-signed, so browsers warn. That is expected. The exception is single-node Enterprise: if the account has an exportable ACM wildcard certificate for `dns_zone`, it is installed with that and browsers do not warn.
 - Logins come from `terraform.tfvars` (`enterprise_admin_password`, `enterprise_console_password`); Community is `admin` / `admin`.
 - The Enterprise admin console (port 30000) and Grafana only accept the public IP that ran `apply`. If they time out, the person's IP changed; re-run `apply`.
 - `kubectl` on an Enterprise host only exists inside the installer's own shell, `/root/netbox-enterprise shell`. Where a person already is depends on the host:

@@ -30,8 +30,22 @@ cat << 'EOF' > config.yaml
 ${config_yaml}
 EOF
 
+# use the account's exportable wildcard certificate for the lab's zone if there is one; without it the installer self-signs
+dnf -y install jq
+TLS_ARGS=""
+CERT_ARN=$(aws acm list-certificates --region ${region} --query "CertificateSummaryList[?DomainName=='*.${dns_zone}' && ExportOption=='ENABLED'].CertificateArn | [0]" --output text)
+if [ "$CERT_ARN" != "None" ]; then
+  openssl rand -hex 16 | tr -d '\n' > tls.pass
+  aws acm export-certificate --region ${region} --certificate-arn "$CERT_ARN" --passphrase fileb://tls.pass > tls.json
+  jq -r '.Certificate, .CertificateChain' tls.json > tls.crt
+  jq -r .PrivateKey tls.json | openssl pkey -passin file:tls.pass -out tls.key
+  rm tls.pass tls.json
+  TLS_ARGS="--tls-cert tls.crt --tls-key tls.key --hostname ${netbox_hostname}"
+fi
+
 ./netbox-enterprise install \
   --license license.yaml \
+  $TLS_ARGS \
   --admin-console-password ${enterprise_console_password} \
   --config-values config.yaml \
 %{ if proxy_url != "" ~}
@@ -111,7 +125,6 @@ aws s3 cp diode.env "s3://${bucket}/diode.env"
 %{ endif ~}
 
 # admin api token for post-install setup -- retry until netbox answers
-dnf -y install jq
 until RESP=$(curl -skf -X POST https://${netbox_hostname}/api/users/tokens/provision/ \
   -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"${enterprise_admin_password}"}'); do sleep 30; done
