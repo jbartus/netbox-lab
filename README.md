@@ -23,7 +23,10 @@ nothing in here is to be taken as best practice or production level config.
    ```
    ./ui/ui.sh
    ```
-1. sign in to aws, tick what you want, hit `init` then `apply`
+1. hit `init`
+1. sign in to aws
+1. tick what you want
+1. hit `apply`
 1. do your hacking/testing/demo from the links and shell tabs it gives you
 1. hit `destroy`
 
