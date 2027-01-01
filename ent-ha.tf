@@ -180,7 +180,7 @@ resource "aws_lb_listener" "ent_ha_https" {
 resource "aws_route53_record" "ent_ha" {
   count   = var.enable_ent_ha ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "ent-ha-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "ent-ha-${local.stack}.${var.dns_zone}"
   type    = "A"
 
   alias {
@@ -193,7 +193,7 @@ resource "aws_route53_record" "ent_ha" {
 resource "aws_route53_record" "ent_ha_node1" {
   count   = var.enable_ent_ha ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "ent-ha-node1-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "ent-ha-node1-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.ent_ha_node1[0].public_ip]
@@ -202,7 +202,7 @@ resource "aws_route53_record" "ent_ha_node1" {
 resource "aws_route53_record" "ent_ha_node2" {
   count   = var.enable_ent_ha ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "ent-ha-node2-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "ent-ha-node2-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.ent_ha_node["node2"].public_ip]
@@ -211,7 +211,7 @@ resource "aws_route53_record" "ent_ha_node2" {
 resource "aws_route53_record" "ent_ha_node3" {
   count   = var.enable_ent_ha ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "ent-ha-node3-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "ent-ha-node3-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.ent_ha_node["node3"].public_ip]

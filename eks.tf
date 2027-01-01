@@ -1,7 +1,7 @@
 module "eks" {
   source                                   = "terraform-aws-modules/eks/aws"
   count                                    = var.enable_eks ? 1 : 0
-  name                                     = "lab-cluster-${data.external.whoami.result.username}"
+  name                                     = "lab-cluster-${local.stack}"
   kubernetes_version                       = "1.37"
   vpc_id                                   = module.vpc.vpc_id
   subnet_ids                               = module.vpc.private_subnets

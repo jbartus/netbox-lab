@@ -16,6 +16,19 @@ data "external" "whoami" {
   program = ["sh", "-c", "echo '{\"username\":\"'$(whoami)'\"}'"]
 }
 
+# names and tags every resource of one build: username plus three characters from the time of its first apply
+resource "terraform_data" "created" {
+  input = plantimestamp()
+
+  lifecycle {
+    ignore_changes = [input]
+  }
+}
+
+locals {
+  stack = "${data.external.whoami.result.username}-${substr(sha1(terraform_data.created.input), 0, 3)}"
+}
+
 data "aws_route53_zone" "lab" {
   name = var.dns_zone
 }
@@ -32,7 +45,9 @@ locals {
 provider "aws" {
   default_tags {
     tags = {
-      Owner = data.external.whoami.result.username
+      Owner   = data.external.whoami.result.username
+      Stack   = local.stack
+      Created = terraform_data.created.input
     }
   }
 }

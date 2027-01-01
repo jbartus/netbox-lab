@@ -28,7 +28,7 @@ Read the relevant `.tf` and `.sh.tpl` before predicting what the lab will do; th
    - helm: https://helm.sh/docs/intro/install/#from-apt-debianubuntu
 2. AWS credentials that work: `aws sts get-caller-identity`. The `[default]` profile in `~/.aws/config` must be an SSO profile that `aws sso login` can refresh, because the UI's sign-in button runs exactly that. The region comes from that profile; nothing in the repo sets one.
 3. `terraform init`, then `cp terraform.tfvars.example terraform.tfvars` and edit it.
-4. `dns_zone` must be a public Route 53 zone that already exists in the account. Hosts get `<name>-<your username>.<zone>` records, which is what lets several people share one account.
+4. `dns_zone` must be a public Route 53 zone that already exists in the account. Hosts get `<name>-<stack>.<zone>` records. The stack is the username plus three characters fixed at a checkout's first `apply` (`providers.tf`), which is what lets several people share one account and one person run two builds from two checkouts.
 5. NetBox Enterprise needs `enterprise_license_id`.
 6. Some components need a vendor download dropped in a gitignored folder before `apply`, because the vendors do not allow redistribution: the Arista cEOS image in `clab-images/`, the AAP installer tar in `aap/`.
 7. Install the NetBox Labs agent skills, which cover NetBox itself (discovery, assurance, the API): https://github.com/netboxlabs/skills
@@ -40,7 +40,7 @@ Read the relevant `.tf` and `.sh.tpl` before predicting what the lab will do; th
 - A change to the repo's own files is different. The setup scripts only run on a VM's first boot, so editing a `.sh.tpl` doesn't change a VM that is already up. The only proof that a script change works is a fresh build, so test those with `destroy` then `apply` before committing.
 - For the same reason, Terraform's forced-replacement warnings do not matter here; anything that would break a fresh `apply` does.
 - How long after `apply` returns before it is usable: Community about 5 minutes, Enterprise about 10, three-node Enterprise HA about 15. An EKS cluster takes about 11 minutes inside `apply` and about 11 to destroy.
-- Always destroy when done. Every resource is tagged `Owner=<username>`; in a shared account, other owners' resources belong to teammates and must be left alone.
+- Always destroy when done. Every resource is tagged `Owner=<username>`, `Stack=<stack>` and `Created=<time of first apply>`; in a shared account, other owners' resources belong to teammates and must be left alone.
 
 # Getting in
 

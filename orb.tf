@@ -76,7 +76,7 @@ output "orb_ssm_command" {
 resource "aws_route53_record" "orb" {
   count   = var.enable_orb ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "orb-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "orb-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.orb_instance[0].public_ip]

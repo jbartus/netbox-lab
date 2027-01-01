@@ -43,7 +43,7 @@ output "community_ssm_command" {
 resource "aws_route53_record" "community" {
   count   = var.enable_community ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "community-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "community-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.community_instance[0].public_ip]

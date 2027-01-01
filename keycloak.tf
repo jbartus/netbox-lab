@@ -41,7 +41,7 @@ output "keycloak_ssm_command" {
 resource "aws_route53_record" "keycloak" {
   count   = var.enable_saml ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "keycloak-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "keycloak-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.keycloak_instance[0].public_ip]

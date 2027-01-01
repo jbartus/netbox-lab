@@ -78,7 +78,7 @@ output "aap_ssm_command" {
 resource "aws_route53_record" "aap" {
   count   = var.enable_aap ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "aap-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "aap-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.aap_instance[0].public_ip]

@@ -31,7 +31,7 @@ output "enterprise_dr_ssm_command" {
 resource "aws_route53_record" "enterprise_dr" {
   count   = var.enable_enterprise && var.enable_enterprise_dr ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "enterprise-dr-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "enterprise-dr-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.enterprise_dr_instance[0].public_ip]

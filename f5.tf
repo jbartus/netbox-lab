@@ -72,7 +72,7 @@ resource "aws_instance" "f5_instance" {
 resource "aws_route53_record" "f5" {
   count   = var.enable_f5 ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "f5-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "f5-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.f5_instance[0].public_ip]

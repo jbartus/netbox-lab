@@ -49,7 +49,7 @@ resource "aws_vpc_security_group_ingress_rule" "enterprise_allow_30k_in" {
 # backup credentials -- the console's backup settings form and the restore cli both take typed keys
 resource "aws_iam_user" "backup" {
   count         = var.enable_enterprise ? 1 : 0
-  name          = "lab-backup-${data.external.whoami.result.username}"
+  name          = "lab-backup-${local.stack}"
   force_destroy = true
 }
 
@@ -85,8 +85,8 @@ resource "aws_iam_user_policy" "backup" {
 }
 
 locals {
-  enterprise_hostname    = "enterprise-${data.external.whoami.result.username}.${var.dns_zone}"
-  enterprise_ui_hostname = "enterprise-ui-${data.external.whoami.result.username}.${var.dns_zone}"
+  enterprise_hostname    = "enterprise-${local.stack}.${var.dns_zone}"
+  enterprise_ui_hostname = "enterprise-ui-${local.stack}.${var.dns_zone}"
 }
 
 resource "aws_instance" "enterprise_instance" {

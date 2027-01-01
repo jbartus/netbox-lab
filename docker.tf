@@ -41,7 +41,7 @@ output "docker_ssm_command" {
 resource "aws_route53_record" "docker" {
   count   = var.enable_docker ? 1 : 0
   zone_id = data.aws_route53_zone.lab.zone_id
-  name    = "docker-${data.external.whoami.result.username}.${var.dns_zone}"
+  name    = "docker-${local.stack}.${var.dns_zone}"
   type    = "A"
   ttl     = 60
   records = [aws_instance.docker_instance[0].public_ip]
