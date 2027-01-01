@@ -17,6 +17,7 @@ body{display:flex;margin:0;height:100vh}
 form{flex:1;min-height:0;padding:1em;overflow:auto;margin:0}
 #buttons{padding:1em 1em 0;display:flex;gap:1em}
 #authed{display:contents}
+#where{margin-left:auto;align-self:center;white-space:nowrap;color:var(--pico-muted-color)}
 #right{width:66%;display:flex;flex-direction:column;padding-top:1em}
 #right .tabs{margin:0 1em}
 #panes{flex:1;min-height:0;position:relative}
@@ -68,6 +69,7 @@ label[data-tip]:not(:has(:focus)):hover::after{content:attr(data-tip);position:f
 <a href=# :aria-current="tab == 'cloudinit'" @click.prevent="tab = 'cloudinit'; cloudinit.hosts(); cloudinit.term.focus()">cloud-init</a>
 <a href=# :aria-current="tab == 'shell'" @click.prevent="tab = 'shell'; shell.hosts(); shell.term.focus()">ssm</a>
 <a href=# :aria-current="tab == 'claude'" @click.prevent="tab = 'claude'; claude.open || claude.connect('/shell/claude'); claude.term.focus()">claude</a>
+<small id=where></small>
 </div>
 <div id=panes>
 <!-- output covers the terminal rather than the terminal being hidden, so xterm always has a real size to fit to -->
@@ -143,7 +145,9 @@ go('/tail');
 // stands in for the buttons that need aws while the session is expired
 const signin = document.getElementById('signin');
 async function signedin(method = 'GET', url = '/signedin') {
-  signin.hidden = await (await fetch(url, {method})).json();
+  const where = await (await fetch(url, {method})).json();
+  signin.hidden = !!where;
+  document.getElementById('where').textContent = where;
   document.getElementById('authed').hidden = !signin.hidden;
 }
 signin.onclick = async () => {

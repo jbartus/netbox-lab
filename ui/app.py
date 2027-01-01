@@ -66,32 +66,40 @@ async def only_this_page(request: Request, call_next):
 
 def parse():
     s = TFVARS.read_text()
-    bools = re.findall(r"^(\w+)\s*=\s*(true|false)", s, re.MULTILINE)
-    strs = re.findall(r'^(?!enable_)(\w+)\s*=\s*"(.*)"', s, re.MULTILINE)
-    return s, bools, strs
+    vals = dict(re.findall(r"^(\w+)\s*=\s*(true|false)", s, re.MULTILINE))
+    vals |= dict(re.findall(r'^(\w+)\s*=\s*"(.*)"', s, re.MULTILINE))
+    bools, strs, descs = [], [], {}
+    # the rows are the variables the repo defines; a value comes from tfvars, else the variable's default
+    for k, body in re.findall(r'variable "(\w+)" {(.*?)\n}', (ROOT / "variables.tf").read_text(), re.DOTALL):
+        f = dict(re.findall(r'^\s*(description|type|default)\s*=\s*"?(.*?)"?$', body, re.MULTILINE))
+        (bools if f["type"] == "bool" else strs).append((k, vals.get(k, f.get("default", ""))))
+        descs[k] = f.get("description", "")
+    return s, bools, strs, descs
 
 
 @app.get("/values")
 def values():
-    _, bools, strs = parse()
+    _, bools, strs, _ = parse()
     return {k: v == "true" for k, v in bools} | dict(strs)
 
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
-    _, bools, strs = parse()
-    descs = dict(re.findall(r'variable "(\w+)" {[^}]*?description\s*=\s*"(.*)"', (ROOT / "variables.tf").read_text()))
+    _, bools, strs, descs = parse()
     return templates.TemplateResponse(request, "index.html", {"bools": bools, "strs": strs, "descs": descs})
 
 
 @app.post("/save")
 async def save(request: Request):
     form = await request.form()
-    s, bools, strs = parse()
+    s, bools, strs, _ = parse()
+    old = dict(bools) | {k: json.dumps(v) for k, v in strs}
     vals = {k: "true" if k in form else "false" for k, _ in bools}
     vals |= {k: json.dumps(form[k]) for k, _ in strs}
     for k, v in vals.items():
-        s = re.sub(rf"^({k}\s*=\s*).*", lambda m: m[1] + v, s, flags=re.MULTILINE)
+        s, n = re.subn(rf"^({k}\s*=\s*).*", lambda m: m[1] + v, s, flags=re.MULTILINE)
+        if not n and v != old[k]:  # not in the file: added once it's changed from the default
+            s = s.rstrip("\n") + f"\n{k} = {v}\n"
     TFVARS.write_text(s)
     return HTMLResponse("saved")
 
@@ -180,7 +188,10 @@ async def shell(ws: WebSocket, host: str):
 
 @app.get("/signedin")
 def signedin():
-    return subprocess.run(["aws", "sts", "get-caller-identity"], capture_output=True).returncode == 0
+    # the account and region terraform will build in, or nothing while the session is expired
+    aws = lambda *a: subprocess.run(["aws", *a, "--output", "text"], capture_output=True, text=True).stdout.strip()
+    account = aws("account", "get-account-information", "--query", "AccountName")
+    return account and f'{account} {aws("ec2", "describe-availability-zones", "--query", "AvailabilityZones[0].RegionName")}'
 
 
 @app.post("/signin")
@@ -215,7 +226,9 @@ def run(cmd: Literal["init", "show", "plan", "apply", "destroy"]):
     global proc
     # a click during a run re-attaches to it instead of starting a second one
     if proc is None or proc.poll() is not None:
-        flags = {"init": ["-upgrade"], "apply": ["-auto-approve"], "destroy": ["-auto-approve"]}.get(cmd, [])
+        # -input=false: a missing variable fails in the terminal tab instead of prompting where nobody is looking
+        auto = ["-auto-approve", "-input=false"]
+        flags = {"init": ["-upgrade"], "plan": ["-input=false"], "apply": auto, "destroy": auto}.get(cmd, [])
         with LOG.open("w") as log:
             proc = subprocess.Popen(["terraform", cmd, *flags], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         if cmd in ("apply", "destroy"):
