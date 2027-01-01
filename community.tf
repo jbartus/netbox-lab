@@ -29,8 +29,7 @@ resource "aws_instance" "community_instance" {
   user_data = templatefile("${path.module}/community.sh.tpl", {
     enable_community_data = var.enable_community_data
   })
-  associate_public_ip_address = true
-  iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
+  iam_instance_profile = aws_iam_instance_profile.ssm_instance_profile.name
 
   tags = {
     Name = "community"

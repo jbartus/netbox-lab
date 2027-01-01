@@ -39,7 +39,6 @@ resource "aws_instance" "c8kv_instance" {
   instance_type               = "c5n.large"
   subnet_id                   = module.vpc.public_subnets[0]
   vpc_security_group_ids      = [aws_security_group.c8kv[0].id]
-  associate_public_ip_address = true
   user_data_replace_on_change = true
   user_data                   = "Section: IOS configuration\nhostname c8kv\nusername iosuser privilege 15 secret hardcode\nsnmp-server community public ro\ninterface GigabitEthernet1\n description uplink to core"
 

@@ -36,8 +36,7 @@ resource "aws_instance" "mitmproxy_instance" {
     # mitmproxy wants key + cert concatenated in one mitmproxy-ca.pem
     ca_pem = var.enable_mitmproxy ? "${tls_private_key.mitmproxy_ca[0].private_key_pem}${tls_self_signed_cert.mitmproxy_ca[0].cert_pem}" : ""
   })
-  associate_public_ip_address = true
-  iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
+  iam_instance_profile = aws_iam_instance_profile.ssm_instance_profile.name
 
   tags = {
     Name = "mitmproxy"

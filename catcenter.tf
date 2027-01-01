@@ -120,7 +120,6 @@ resource "aws_instance" "catcenter_instance" {
   key_name                    = aws_key_pair.catcenter[0].key_name
   subnet_id                   = module.vpc.public_subnets[0]
   vpc_security_group_ids      = [aws_security_group.catcenter[0].id]
-  associate_public_ip_address = true
   private_ip                  = "10.0.1.100"
   user_data_replace_on_change = true
   user_data                   = local.catcenter_userdata

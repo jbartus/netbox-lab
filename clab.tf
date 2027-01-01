@@ -38,8 +38,7 @@ resource "aws_instance" "clab_instance" {
     spine_cfg = file("${path.module}/clab-spine.cfg")
     leaf_cfg  = file("${path.module}/clab-leaf.cfg")
   })
-  associate_public_ip_address = true
-  iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
+  iam_instance_profile = aws_iam_instance_profile.ssm_instance_profile.name
   # required to forward for the clab mgmt subnet
   source_dest_check = false
   # the whole lab lives in user_data, so edits have to rebuild the vm

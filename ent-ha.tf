@@ -75,8 +75,7 @@ resource "aws_instance" "ent_ha_node1" {
     })
     bucket = aws_s3_bucket.files.id
   })
-  associate_public_ip_address = true
-  iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
+  iam_instance_profile = aws_iam_instance_profile.ssm_instance_profile.name
 
   root_block_device {
     volume_size = 100
@@ -100,7 +99,6 @@ resource "aws_instance" "ent_ha_node" {
   instance_type               = "m7i.2xlarge"
   subnet_id                   = module.vpc.public_subnets[0]
   vpc_security_group_ids      = [aws_security_group.ent_ha_nodes[0].id]
-  associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
   user_data_replace_on_change = true
   user_data = templatefile("${path.module}/ent-ha-join.sh.tpl", {

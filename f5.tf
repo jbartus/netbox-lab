@@ -44,7 +44,6 @@ resource "aws_instance" "f5_instance" {
   instance_type               = "m5.xlarge"
   subnet_id                   = module.vpc.public_subnets[0]
   vpc_security_group_ids      = [aws_security_group.f5[0].id]
-  associate_public_ip_address = true
   user_data_replace_on_change = true
   user_data                   = <<-EOF
     #cloud-config

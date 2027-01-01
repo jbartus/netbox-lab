@@ -120,8 +120,7 @@ resource "aws_instance" "enterprise_instance" {
     access_key_id        = aws_iam_access_key.backup[0].id
     secret_access_key    = aws_iam_access_key.backup[0].secret
   })
-  associate_public_ip_address = true
-  iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
+  iam_instance_profile = aws_iam_instance_profile.ssm_instance_profile.name
 
   root_block_device {
     volume_size = 100

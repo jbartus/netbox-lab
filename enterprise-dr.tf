@@ -13,7 +13,6 @@ resource "aws_instance" "enterprise_dr_instance" {
     secret_access_key     = aws_iam_access_key.backup[0].secret
   })
   user_data_replace_on_change = true
-  associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
 
   root_block_device {

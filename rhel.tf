@@ -18,7 +18,6 @@ resource "aws_instance" "rhel_instance" {
   vpc_security_group_ids      = [aws_security_group.rhel[0].id]
   user_data_replace_on_change = true
   user_data                   = file("${path.module}/rhel.sh")
-  associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
 
   root_block_device {

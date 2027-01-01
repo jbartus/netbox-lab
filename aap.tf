@@ -58,8 +58,7 @@ resource "aws_instance" "aap_instance" {
     enable_enterprise = var.enable_enterprise
     arista_leaf_j2    = file("${path.module}/aap/arista-leaf.j2")
   })
-  associate_public_ip_address = true
-  iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
+  iam_instance_profile = aws_iam_instance_profile.ssm_instance_profile.name
 
   root_block_device {
     volume_size = 100
