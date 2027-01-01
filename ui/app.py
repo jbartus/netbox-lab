@@ -112,6 +112,7 @@ def hosts():
 
 
 @app.websocket("/shell/{host}")
+@app.websocket("/cloud-init/{host}")
 async def shell(ws: WebSocket, host: str):
     if not same_origin(ws.headers):
         return await ws.close()  # before accept, so the handshake is refused
@@ -132,13 +133,18 @@ async def shell(ws: WebSocket, host: str):
         cmd = f"until {cmd}; do echo 'waiting for the ssm agent...'; sleep 5; done"
     else:
         return await ws.close()
-    if subprocess.run([*tmux, "has-session", "-t", host], capture_output=True).returncode:
-        subprocess.run([*tmux, "new-session", "-d", "-s", host, "-c", str(ROOT), cmd], check=True)
-    # the page is just another tmux client, attached through a pty
+    if ws.url.path.startswith("/cloud-init/"):
+        # no tmux session: every connect reads the whole log again
+        argv = ["sh", "-c", cmd.replace("sudo -i", "sudo tail -n +1 -f /var/log/cloud-init-output.log")]
+    else:
+        if subprocess.run([*tmux, "has-session", "-t", host], capture_output=True).returncode:
+            subprocess.run([*tmux, "new-session", "-d", "-s", host, "-c", str(ROOT), cmd], check=True)
+        # the page is just another tmux client, attached through a pty
+        argv = [*tmux, "attach", "-t", host]
     pid, fd = pty.fork()
     if pid == 0:
         os.environ["TERM"] = "xterm-256color"
-        os.execvp("tmux", [*tmux, "attach", "-t", host])
+        os.execvp(argv[0], argv)
     loop = asyncio.get_running_loop()
     out = asyncio.Queue()
 
@@ -167,7 +173,7 @@ async def shell(ws: WebSocket, host: str):
     finally:
         task.cancel()
         loop.remove_reader(fd)
-        os.kill(pid, signal.SIGHUP)  # detaches this client; the tmux session keeps running
+        os.kill(pid, signal.SIGHUP)  # detaches this client; a tmux session keeps running
         os.close(fd)
         os.waitpid(pid, 0)
 

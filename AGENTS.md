@@ -64,6 +64,7 @@ Read the relevant `.tf` and `.sh.tpl` before predicting what the lab will do; th
 - Run: buttons for `init`, `plan`, `apply` and `destroy`, with live output. The last run's output is kept in `ui/run.log`.
 - Outputs: the URLs and commands from `terraform output`, as links.
 - Sign in: a button that runs `aws sso login`.
+- cloud-init tab: one sub-tab per Linux host, following `/var/log/cloud-init-output.log` from its first line. It reads the whole log again each time it is opened.
 - Shell tabs: one per host, each a tmux session on a private socket, retried every 5 seconds until the host's SSM agent registers. They survive closing the page. After a successful run, the tabs of hosts that no longer exist are closed, because an SSM session never notices its instance is gone.
 - Claude tab: runs `claude` in the repo, with no MCP servers or connectors loaded because the page is often screenshared.
 - To read what is on someone's shell tab without disturbing it: `tmux -L lab ls`, then `tmux -L lab capture-pane -p -t <host> -S -200`.
